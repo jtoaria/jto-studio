@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0B0C10">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <title>JTO MUSIC STUDIO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === SYSTEM VARIABLES & PALETTE (Studio Premium) === */
+        :root {
+            --bg-base: #0B0C10;         /* Deep Obsidian Black */
+            --bg-surface: #12141C;      /* Warm Slate Dark (Panel) */
+            --bg-card: #1B1E29;         /* Elevate Card background */
+            --accent-gold: #C5A059;     /* Gamelan Brass Gold (Mewah) */
+            --accent-gold-hover: #E5C17A;
+            --accent-record: #E05A47;   /* Warm Recording Amber/Red */
+            --accent-success: #4E9F3D;  /* Muted Online Green */
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --border-color: #262B3D;
+            --font-display: 'Syne', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* === RESET & BASE STYLES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+        input, textarea, select, button {
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-gold);
+        }
+
+        /* === LAYOUT STRUCTURE === */
+        .app-container {
+            display: grid;
+            grid-template-columns: 260px 1fr 380px;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* === SIDEBAR (COLUMN 1) === */
+        aside {
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            justify-content: space-between;
+        }
+        .brand-section h1 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+        .brand-section h1 span {
+            color: var(--accent-gold);
+        }
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(197, 160, 89, 0.1);
+            color: var(--accent-gold);
+        }
+        .sidebar-footer {
+            background: rgba(27, 30, 41, 0.5);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+        .status-indicator.online { background-color: var(--accent-success); box-shadow: 0 0 8px var(--accent-success); }
+        .status-indicator.offline { background-color: var(--accent-record); box-shadow: 0 0 8px var(--accent-record); }
+        .mini-stats {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* === MAIN PLATFORM AREA (COLUMN 2) === */
+        main {
+            background-color: var(--bg-base);
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .view-section { display: none; }
+        .view-section.active { display: flex; flex-direction: column; gap: 24px; }
+        
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* CARD STYLE & FORM CONTROL */
+        .studio-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .full-width { grid-column: span 2; }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper input, select, textarea {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+        }
+        .input-wrapper input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.1);
+        }
+        .toggle-btn {
+            position: absolute;
+            right: 16px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* PILLS / CHIPS MULTI-SELECT */
+        .pills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-card);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .pill {
+            padding: 6px 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .pill:hover { border-color: var(--accent-gold); }
+        .pill.selected {
+            background-color: var(--accent-gold);
+            color: var(--bg-base);
+            font-weight: 600;
+            border-color: var(--accent-gold);
+        }
+
+        /* SLIDERS */
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .slider-header span.value {
+            color: var(--accent-gold);
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+        .studio-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--bg-card);
+            outline: none;
+            margin-top: 8px;
+        }
+        .studio-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .studio-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+
+        /* BUTTONS GROUP */
+        .action-buttons-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .generate-btn {
+            color: var(--bg-base);
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 800;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .btn-gold { background-color: var(--accent-gold); color: var(--bg-base); }
+        .btn-gold:hover:not(:disabled) {
+            background-color: var(--accent-gold-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(197, 160, 89, 0.2);
+        }
+        .btn-comfy { background-color: #443266; color: #ffffff; border: 1px solid #6c51a4; }
+        .btn-comfy:hover:not(:disabled) {
+            background-color: #563f82;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(108, 81, 164, 0.3);
+        }
+        .generate-btn:active { transform: translateY(0); }
+        .generate-btn:disabled {
+            background-color: var(--border-color) !important;
+            color: var(--text-muted) !important;
+            border: none !important;
+            cursor: not-allowed;
+        }
+
+        /* RUNNINGHUB LIVE MONITOR STATUS BAR */
+        .comfy-monitor-panel {
+            background: #151926;
+            border: 1px solid #2e354f;
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-family: var(--font-mono);
+        }
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-idle { background: #3b4252; color: #d8dee9; }
+        .status-running { background: #d08770; color: #2e3440; animation: pulse 1.5s infinite; }
+        .status-success { background: var(--accent-success); color: #fff; }
+        .status-failed { background: var(--accent-record); color: #fff; }
+        
+        .progress-track {
+            background: var(--bg-base);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #6c51a4, var(--accent-gold));
+            width: 0%;
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        /* === OUTPUT PANEL (COLUMN 3) === */
+        .right-panel {
+            background-color: var(--bg-surface);
+            border-left: 1px solid var(--border-color);
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+        }
+        .output-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-title {
+            font-size: 13px;
+            font-family: var(--font-mono);
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .action-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+        }
+
+        /* LIVE AUDIO PLAYER STYLING */
+        .audio-player-container {
+            display: none;
+            background: var(--bg-base);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            flex-direction: column;
+            gap: 8px;
+        }
+        .audio-player-container audio {
+            width: 100%;
+            height: 32px;
+            outline: none;
+        }
+
+        /* CODE & TEXT DISPLAY AREAS (MODIFIED TO SUPPORT EDITABLE TEXTAREA) */
+        .lyrics-display-textarea {
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.6;
+            height: 280px;
+            resize: vertical;
+            background: var(--bg-base);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+            user-select: text;
+        }
+        .lyrics-display-textarea:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.1);
+        }
+
+        .tags-editable-display {
+            font-family: var(--font-sans);
+            font-size: 13px;
+            line-height: 1.5;
+            height: 130px;
+            resize: vertical;
+            background: var(--bg-base);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+            user-select: text;
+        }
+        .tags-editable-display:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.1);
+        }
+
+        .terminal-display {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            background: var(--bg-base);
+            padding: 12px;
+            border-radius: 8px;
+            color: #A7C080; /* Warm Terminal Green */
+            overflow-x: auto;
+            white-space: pre;
+            border: 1px solid var(--border-color);
+            user-select: text;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            font-size: 13px;
+        }
+        .info-item {
+            background: var(--bg-base);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .info-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px;}
+        .info-val { font-weight: 600; color: var(--text-primary); }
+
+        /* === HISTORY & SETTINGS LAYOUT === */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .history-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+        .history-item:hover { border-color: var(--accent-gold); }
+        .history-meta h4 { font-size: 15px; margin-bottom: 4px; }
+        .history-meta p { font-size: 12px; color: var(--text-muted); }
+        .history-preview { font-size: 13px; color: var(--text-secondary); margin-top: 6px; font-style: italic; }
+
+        /* LOADING SPINNER ANIMATION */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        
+        .generating .spinner { display: block; }
+        .generating .btn-text { display: none; }
+
+        /* === MOBILE / PWA === */
+        .nav-output { display: none; position: relative; }
+        input, textarea, select { user-select: text; -webkit-user-select: text; }
+        @media (max-width: 900px) {
+            body { height: 100vh; height: 100dvh; }
+            .app-container {
+                display: flex; flex-direction: column;
+                width: 100%; height: 100vh; height: 100dvh;
+            }
+            main {
+                order: 1; flex: 1; min-height: 0;
+                padding: 16px 14px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .right-panel {
+                display: none; order: 1; flex: 1; min-height: 0;
+                border-left: none; padding: 16px 14px;
+            }
+            body.show-output main { display: none; }
+            body.show-output .right-panel { display: flex; }
+
+            aside {
+                order: 2; flex: none;
+                padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+                border-right: none; border-top: 1px solid var(--border-color);
+            }
+            .brand-section { width: 100%; }
+            .brand-section h1, .sidebar-footer { display: none; }
+            .nav-menu { flex-direction: row; gap: 4px; }
+            .nav-item {
+                flex: 1; flex-direction: column; justify-content: center;
+                gap: 2px; padding: 8px 2px; font-size: 11px;
+                text-align: center; line-height: 1.25;
+            }
+            .nav-output { display: flex; }
+            .nav-output.has-update::after {
+                content: ''; position: absolute; top: 6px; right: 22%;
+                width: 8px; height: 8px; border-radius: 50%;
+                background: var(--accent-record);
+                box-shadow: 0 0 8px var(--accent-record);
+            }
+            .form-grid, .action-buttons-group { grid-template-columns: minmax(0, 1fr); }
+            .full-width { grid-column: auto; }
+            main, .view-section, .right-panel { min-width: 0; max-width: 100%; }
+            main *, .right-panel * { min-width: 0; }
+            main input, main select, main textarea,
+            .right-panel input, .right-panel select, .right-panel textarea { max-width: 100%; }
+            .form-grid > *, .action-buttons-group > * { min-width: 0; }
+            .info-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+            button, .nav-item, .pill { min-height: 44px; }
+            input, textarea, select { font-size: 16px; } /* cegah auto-zoom */
+            audio { width: 100%; }
+            #apiKey, #rhApiKey { padding-right: 96px; }
+            .card-header { flex-wrap: wrap; gap: 8px; }
+            .card-actions { flex-wrap: wrap; gap: 6px; }
+            .studio-card { padding: 16px; }
+            .section-header h2 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <aside>
+            <div class="brand-section">
+                <h1>ACE<span>.15 Step</span></h1>
+                <nav class="nav-menu">
+                    <div class="nav-item active" onclick="switchView('generator', this)">🎛️ Generator</div>
+                    <div class="nav-item" onclick="switchView('history', this)">📜 History Log</div>
+                    <div class="nav-item" onclick="switchView('settings', this)">⚙️ Engine Settings</div>
+                    <div class="nav-item nav-output" onclick="showOutputTab(this)">🎧 Output</div>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="api-status">
+                    <div id="statusIndicator" class="status-indicator offline"></div>
+                    <span id="statusText">Checking Endpoint...</span>
+                </div>
+                <div class="mini-stats">
+                    <div>Total Generated: <span id="statTotal" style="color:var(--accent-gold);">0</span></div>
+                    <div>Favorite Style: <span id="statFav" style="color:var(--text-primary);">N/A</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            
+            <section id="generatorView" class="view-section active">
+                <div class="section-header">
+                    <h2>Music Workspace</h2>
+                    <p>Konfigurasi parameter kecerdasan buatan untuk meracik lirik dan metadata musik dengan model YUE2 .</p>
+                </div>
+
+                <div class="studio-card form-grid">
+                    
+                    <div class="form-group">
+                        <label>Target API Endpoint</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="endpointInput" placeholder="https://api.siliconflow.com/v1/chat/completions">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Model Identifier</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="modelInput" placeholder="deepseek-ai/DeepSeek-V3">
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Secret Authorization Key (Bearer Token)</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="apiKey" placeholder="Masukkan API Key SiliconFlow Anda">
+                            <span class="toggle-btn" onclick="togglePass('apiKey')">SHOW/HIDE</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>RunningHub API Key (Bearer Token)</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="rhApiKey" placeholder="618404f5ad7d47da8ab1259a6db4ed9d">
+                            <span class="toggle-btn" onclick="togglePass('rhApiKey')">SHOW/HIDE</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>RunningHub Workflow ID</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="rhWorkflowId" placeholder="2059810434101895169">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bahasa & Langgam Kultural</label>
+                        <select id="paramLanguage">
+                            <option value="Indonesian folk style" data-lang-code="id">Indonesia (Standard)</option>
+                            <option value="Javanese traditional poetic style" data-lang-code="jv">Jawa (Traditional)</option>
+                            <option value="Japanese poetic lyrics" data-lang-code="ja">Jepang (Nihongo)</option>
+                            <option value="Mixed Javanese and Indonesian lyrics" data-lang-code="id">Campuran (Jepang + Indonesia)</option>
+                            <option value="English lyric style" data-lang-code="en">Inggris (English)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Genre Musik Utama</label>
+                        <select id="paramGenre" onchange="onGenreChange()">
+                            <option value="pop"          data-bpm="100" data-key="C major"  data-mood="pop">Pop</option>
+                            <option value="rock"         data-bpm="130" data-key="E major"  data-mood="rock">Rock</option>
+                            <option value="slow rock"    data-bpm="80"  data-key="A minor"  data-mood="slow-rock">Slow Rock</option>
+                            <option value="pop ballad"     data-bpm="72"  data-key="D major"  data-mood="pop-ballad">Pop Ballad</option>
+                            <option value="country ballad" data-bpm="88"  data-key="G major"  data-mood="country-ballad">Country Ballad (Folk-Country)</option>
+                            <option value="metal"        data-bpm="160" data-key="E minor"  data-mood="metal">Metal</option>
+                            <option value="ska"          data-bpm="140" data-key="G major"  data-mood="ska">Ska</option>
+                            <option value="reggae"       data-bpm="75"  data-key="G major"  data-mood="reggae">Reggae</option>
+                            <option value="indie folk"   data-bpm="85"  data-key="D minor"  data-mood="indie">Indie </option>
+                            <option value="dangdut"    data-bpm="120" data-key="A minor" data-mood="upbeat, joyful dance mood">Dangdut</option>
+                            <option value="hiphop dut" data-bpm="96"  data-key="C major" data-mood="hiphop beat, dangdut koplo, rap vocal, 808 bass, kendang loop, catchy synthesizer, NDX style">Hiphop Dut (NDX AKA style)</option>
+                            <option value="edm" data-bpm="128" data-key="F minor" data-mood="EDM, festival anthem, euphoric build-up and drop">EDM</option>
+                            <option value="dubstep" data-bpm="140" data-key="F minor" data-mood="dubstep, half-time drop, wobble bass, dark and heavy">Dubstep</option>
+                            <option value="house" data-bpm="124" data-key="A minor" data-mood="house, four-on-the-floor, groovy, club dance">House</option>
+                            <option value="funkot" data-bpm="160" data-key="G minor" data-mood="funkot, Indonesian breakbeat, fast hard dance">Funkot / Breakbeat</option>
+                            <option value="nu-dubstep" data-bpm="140" data-key="E minor" data-mood="nu-dubstep, metal-dubstep hybrid, distorted guitar, heavy drop">Nu-Dubstep (Dubstep × Metal)</option>
+                        </select>
+                        <div id="genreHint" style="margin-top:6px; font-size:12px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.5;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Era / Referensi Dekade</label>
+                        <select id="paramEra" onchange="updateEraHint()">
+                            <option value="">— Pilih Genre dulu —</option>
+                        </select>
+                        <div id="eraHint" style="margin-top:6px; font-size:12px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.5;"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Mood Emosional (Pilih satu atau beberapa)</label>
+                        <div class="pills-container" id="moodContainer">
+                            <div class="pill">Romantis</div>
+                            <div class="pill">Sedih</div>
+                            <div class="pill selected">Bahagia</div>
+                            <div class="pill">Melankolis</div>
+                            <div class="pill">Energik</div>
+                            <div class="pill">Nostalgia</div>
+                            <div class="pill">Spiritual</div>
+                            <div class="pill">Ceria</div>
+                            <div class="pill">Sarkas</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Karakter Vokal</label>
+                        <select id="paramVocal">
+                            <option value="female vocal">Perempuan</option>
+                            <option value="male vocal">Laki-laki</option>
+                            <option value="duet vocal, male and female vocal">Duet (Perempuan + Laki-laki)</option>
+                            <option value="choir, backing vocals">Paduan Suara / Choir</option>
+                            <option value="instrumental">Instrumental (Tanpa Vokal)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Instrumen Utama / Dominan</label>
+                        <select id="paramInstrument">
+                            <!-- POP -->
+                            <optgroup label="🎵 Pop">
+                                <option value="pop, acoustic piano, soft drum kit, clean electric guitar, bass guitar, light string section, polished pop production" data-genre="pop">Pop — Piano + Electric Guitar + Strings</option>
+                                <option value="pop, acoustic guitar, cajon, bass guitar, warm pop vocal, airy production" data-genre="pop">Pop — Acoustic Guitar + Cajon (Segar)</option>
+                            </optgroup>
+                            <!-- ROCK -->
+                            <optgroup label="🎸 Rock">
+                                <option value="rock, overdriven electric guitar, power chords, rock drum kit with crash cymbal, distorted bass guitar, energetic rock production" data-genre="rock">Rock — Electric Guitar + Drum Kit + Bass</option>
+                                <option value="rock, clean electric guitar, crunch rhythm guitar, rock drum kit, melodic bass, mid-tempo rock" data-genre="rock">Rock — Crunch Guitar + Melodic Bass</option>
+                            </optgroup>
+                            <!-- SLOW ROCK -->
+                            <optgroup label="🎸 Slow Rock">
+                                <option value="slow rock, overdriven electric guitar lead, ballad drum kit, warm bass guitar, emotional guitar solo, slow dramatic tempo" data-genre="slow rock">Slow Rock — Overdriven Guitar Lead + Ballad Drums</option>
+                                <option value="slow rock, clean electric guitar, piano ballad, emotional guitar solo, soft bass, cinematic slow rock" data-genre="slow rock">Slow Rock — Clean Guitar + Piano (Cinematic)</option>
+                            </optgroup>
+                            <!-- METAL -->
+                            <optgroup label="⚡ Metal">
+                                <option value="metal, heavy distorted guitar riff, double kick drum, aggressive bass guitar, metal drum kit, dark heavy production" data-genre="metal">Metal — Heavy Distorted Guitar + Double Kick</option>
+                                <option value="metal, melodic death metal, clean and distorted guitar, blast beat drums, atmospheric keyboard, heavy bass" data-genre="metal">Metal — Melodic Death Metal + Keyboard Atmospheric</option>
+                            </optgroup>
+                            <!-- SKA -->
+                            <optgroup label="🎺 Ska">
+                                <option value="ska, upstroke rhythm guitar skank, trumpet section, trombone, walking bass guitar, ska drum kit, upbeat horn-driven ska" data-genre="ska">Ska — Rhythm Guitar Skank + Brass Section (Trumpet & Trombone)</option>
+                                <option value="ska, ska punk, fast upstroke guitar, punk drum kit, trumpet, energetic ska punk" data-genre="ska">Ska Punk — Fast Guitar + Punk Drums + Trumpet</option>
+                            </optgroup>
+                            <!-- REGGAE -->
+                            <optgroup label="🌿 Reggae">
+                                <option value="reggae, offbeat rhythm guitar skanking, deep reggae bass, organ stabs, reggae drum pattern, laid-back roots reggae" data-genre="reggae">Reggae — Offbeat Guitar Skank + Deep Bass + Organ</option>
+                                <option value="reggae, dub reggae, electric bass heavy, echo guitar, organ, dub drum with reverb, atmospheric dub production" data-genre="reggae">Dub Reggae — Echo Guitar + Heavy Bass + Organ</option>
+                            </optgroup>
+                            <!-- INDIE / PAYUNG TEDUH -->
+                            <optgroup label="🌙 Indie (Payung Teduh Style)">
+                                <option value="Indonesian indie folk, fingerpicked acoustic guitar, cajon soft rhythm, warm acoustic bass, intimate bedroom recording, understated mix" data-genre="indie folk">Indie — Fingerpicked Acoustic + Cajon (Payung Teduh)</option>
+                                <option value="Indonesian indie folk, acoustic guitar, harmonica, light cajon, soft vocal, minimal indie folk production" data-genre="indie folk">Indie — Acoustic + Harmonica + Minimal Arrangement</option>
+                                <option value="Indonesian indie, clean electric guitar arpeggio, soft cajon, acoustic bass, subtle reverb, indie intimate feel" data-genre="indie folk">Indie — Clean Electric Arpeggio + Cajon (Modern Indie)</option>
+                            </optgroup>
+                            <!-- DANGDUT -->
+                            <optgroup label="💃 Dangdut">
+                                <option value="dangdut koplo, driving kendang and tabla percussion, groovy bass, synth strings, suling flute" data-genre="dangdut">Dangdut Koplo — Kendang + Tabla + Synth Strings + Suling</option>
+                                <option value="Indonesian dangdut, kendang drum loop, suling bamboo flute fill, acoustic guitar strum, bass guitar groove, classic dangdut production" data-genre="dangdut">Dangdut Classic — Kendang + Suling Bamboo + Bass Groove</option>
+                                <option value="dangdut koplo, fast kendang beat, electronic synthesizer lead, slap bass, energetic koplo rhythm, modern dangdut" data-genre="dangdut">Dangdut Koplo — Fast Kendang + Synth Lead + Slap Bass</option>
+                            </optgroup>
+                            <!-- HIPHOP DUT -->
+                            <optgroup label="🎤 Hiphop Dut (NDX Style)">
+                                <option value="hiphop dangdut, 808 bass, kendang loop beat, catchy synthesizer lead, rap beat rhythm, Javanese hiphop style" data-genre="hiphop dut">Hiphop Dut — 808 Bass + Kendang Loop + Catchy Synth (NDX Style)</option>
+                                <option value="hiphop dangdut koplo, heavy 808 kick, kendang dangdut, upbeat synth hook, energetic rap backing track" data-genre="hiphop dut">Hiphop Koplo — Heavy 808 Kick + Kendang + Synth Hook</option>
+                            </optgroup>
+                            <optgroup label="🎛️ EDM">
+                                <option value="EDM, supersaw lead, sidechain pump, four-on-the-floor kick, uplifting synth chords, festival build-up" data-genre="edm">EDM — Supersaw + Sidechain + Build-up Drop</option>
+                                <option value="EDM, pluck synth lead, vocal chop, punchy kick, energetic riser, melodic drop" data-genre="edm">EDM — Pluck Lead + Vocal Chop</option>
+                            </optgroup>
+                            <optgroup label="🔊 Dubstep">
+                                <option value="dubstep, wobble bass, half-time drums, heavy sub bass, aggressive synth growl, dark drop" data-genre="dubstep">Dubstep — Wobble Bass + Half-time Drop</option>
+                                <option value="melodic dubstep, emotional pads, wobble bass, crisp snare, atmospheric vocal chop" data-genre="dubstep">Melodic Dubstep — Pads + Wobble</option>
+                            </optgroup>
+                            <optgroup label="🏠 House">
+                                <option value="house, four-on-the-floor kick, rolling bassline, piano chords, offbeat hi-hats, groovy club" data-genre="house">House — Piano Chords + Rolling Bass</option>
+                                <option value="deep house, warm Rhodes chords, soft 909 drums, subtle percussion, smooth bass" data-genre="house">Deep House — Rhodes + 909</option>
+                            </optgroup>
+                            <optgroup label="🪩 Funkot / Breakbeat">
+                                <option value="funkot, fast breakbeat drums, hard dugem synth, pounding kick, jedag-jedug bass, rave stabs" data-genre="funkot">Funkot — Breakbeat + Hard Synth Dugem</option>
+                                <option value="Indonesian breakbeat, funky bassline, kendang sample, sirens, high-energy club" data-genre="funkot">Breakbeat — Funky Bass + Kendang Sample</option>
+                            </optgroup>
+                            <optgroup label="🤘 Nu-Dubstep (Dubstep × Metal)">
+                                <option value="nu-dubstep, down-tuned distorted guitar, wobble bass, double kick drum, brutal drop, heavy sound design" data-genre="nu-dubstep">Nu-Dubstep — Distorted Guitar + Wobble</option>
+                                <option value="metalstep, djent riff, screamed vocal, half-time breakdown drums, sub bass, cinematic synth" data-genre="nu-dubstep">Metalstep — Djent Riff + Breakdown Drop</option>
+                            </optgroup>
+                            <!-- POP BALLAD -->
+                            <optgroup label="🎹 Pop Ballad">
+                                <option value="pop ballad, grand piano, soft strings, warm bass guitar, brushed ballad drums, emotional ballad production" data-genre="pop ballad">Pop Ballad — Grand Piano + Strings + Brushed Drums</option>
+                                <option value="pop ballad, clean electric guitar arpeggio, piano, warm bass guitar, soft drum kit, subtle string pad, emotional guitar fill" data-genre="pop ballad">Pop Ballad — Clean Guitar + Piano (Radio Ballad)</option>
+                            </optgroup>
+                            <!-- COUNTRY BALLAD -->
+                            <optgroup label="🤠 Country Ballad">
+                                <option value="folk country ballad, fingerpicked acoustic guitar, harmonica, soft acoustic bass, light brushed drums, warm organic production" data-genre="country ballad">Country Ballad — Fingerpicked Acoustic + Harmonica</option>
+                                <option value="folk country ballad, strummed acoustic guitar, pedal steel guitar fill, upright bass, brushed drums, warm country production" data-genre="country ballad">Country Ballad — Strummed Acoustic + Pedal Steel</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="melodicInstrumentGroup" style="display:none;">
+                        <label>🎼 Instrumen Melodi Utama <span style="font-size:11px; color:var(--text-muted);">(khusus Pop — ala Michael Jackson)</span></label>
+                        <select id="paramMelodicInstrument" onchange="updateMelodicHint(); generateTerminalCommand();">
+                            <option value="random">🎲 Random (AI pilih tiap generate)</option>
+                            <option value="acoustic">🎸 Gitar Akustik — fingerpicked melodic lead, warm acoustic tone</option>
+                            <option value="electric">⚡ Gitar Listrik — clean electric melodic riff, bright tone</option>
+                            <option value="violin">🎻 Biola — expressive violin melody, emotional string lead</option>
+                            <option value="piano">🎹 Piano — melodic piano hook, prominent piano riff</option>
+                            <option value="bass">🎵 Bass — prominent melodic bass line, groovy bass riff</option>
+                        </select>
+                        <div id="melodicHint" style="margin-top:6px; font-size:12px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.5;"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Tema & Deskripsi Narasi Lagu</label>
+                        <textarea id="paramTheme" rows="3" placeholder="Contoh: Kerinduan mendalam seorang perantau pada tanah kelahiran di lereng Gunung Lawu, suasana malam sunyi penuh rindu..."></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Kerangka Struktur Aransemen</label>
+                        <div class="pills-container" id="structureContainer">
+                            <div class="pill selected" data-struct="[Intro],[Verse],[Chorus],[Verse 2],[Chorus],[Bridge],[Final Chorus],[Outro]">Standard</div>
+                            <div class="pill" data-struct="[Intro],[Verse],[Pre-Chorus],[Chorus],[Verse],[Chorus],[Break],[Outro]">Lengkap</div>
+                            <div class="pill" data-struct="[Verse],[Verse],[Chorus],[Verse]">Simpel</div>
+                            <div class="pill" data-struct="[Intro],[Verse],[Chorus],[Instrumental Solo],[Chorus],[Outro]">Tradisional / Balada</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time Signature</label>
+                        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px 14px; font-size:13px; font-family:var(--font-mono); color:var(--text-muted); display:flex; align-items:center; gap:10px;">
+                            <span style="font-size:18px; font-weight:700; color:var(--accent-gold);">4/4</span>
+                            <span>Auto — semua genre yang dipilih menggunakan 4/4</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>BPM (Tempo)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="paramBPM" min="40" max="240" value="100" step="1" style="width:100%;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Keyscale (Skala Nada)</label>
+                        <div class="input-wrapper">
+                            <select id="paramKeyscale">
+                                <option value="C major">C major</option>
+                                <option value="C minor">C minor</option>
+                                <option value="D major">D major</option>
+                                <option value="D minor">D minor</option>
+                                <option value="E major">E major</option>
+                                <option value="E minor">E minor</option>
+                                <option value="F major">F major</option>
+                                <option value="F minor">F minor</option>
+                                <option value="G major" selected>G major</option>
+                                <option value="G minor">G minor</option>
+                                <option value="A major">A major</option>
+                                <option value="A minor">A minor</option>
+                                <option value="B major">B major</option>
+                                <option value="B minor">B minor</option>
+                                <option value="C# major">C# major</option>
+                                <option value="C# minor">C# minor</option>
+                                <option value="Eb major">Eb major</option>
+                                <option value="Eb minor">Eb minor</option>
+                                <option value="F# major">F# major</option>
+                                <option value="F# minor">F# minor</option>
+                                <option value="Ab major">Ab major</option>
+                                <option value="Ab minor">Ab minor</option>
+                                <option value="Bb major">Bb major</option>
+                                <option value="Bb minor">Bb minor</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>LM Preset (Temperature | Top-P)</label>
+                        <div class="input-wrapper">
+                            <select id="paramLMPreset" onchange="onLMPresetChange()">
+                                <option value="0.60|0.75">Kloning Ketat (0.60 | 0.75)</option>
+                                <option value="0.75|0.85">Mirip Referensi (0.75 | 0.85)</option>
+                                <option value="0.85|0.90" selected>Seimbang (0.85 | 0.90)</option>
+                                <option value="0.95|0.95">Variasi Bebas (0.95 | 0.95)</option>
+                                <option value="1.00|1.00">Eksperimental (1.00 | 1.00)</option>
+                            </select>
+                        </div>
+                        <div id="lmPresetHint" style="margin-top:6px; font-size:12px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.5;"></div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>🎵 Audio Referensi — Node 125 (Opsional)</label>
+                        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+                            
+                            <!-- Row 1: Pilih file + nama file + tombol hapus -->
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <label for="refAudioFile" id="refAudioPickBtn" style="background:var(--bg-surface); border:1px solid var(--border-color); padding:9px 18px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--accent-gold); white-space:nowrap; flex-shrink:0;">
+                                    📂 Pilih File Audio
+                                </label>
+                                <input type="file" id="refAudioFile" accept="audio/*" style="display:none;" onchange="handleRefAudioSelect(this)">
+                                <div id="refAudioFileName" style="font-size:13px; color:var(--text-muted); font-family:var(--font-mono); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                    Belum ada file dipilih
+                                </div>
+                                <button class="action-btn" onclick="clearRefAudio()" id="clearRefAudioBtn" style="display:none; border-color:rgba(224,90,71,0.4); color:var(--accent-record); flex-shrink:0;">✕ Hapus</button>
+                            </div>
+
+                            <!-- Row 2: Progress bar upload (muncul saat proses) -->
+                            <div id="refUploadBox" style="display:none; flex-direction:column; gap:8px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span id="refUploadLabel" style="font-size:12px; color:var(--text-secondary); font-family:var(--font-mono);">Mengunggah...</span>
+                                    <span id="refUploadPercent" style="font-size:12px; font-family:var(--font-mono); font-weight:700; color:var(--accent-gold);">0%</span>
+                                </div>
+                                <div style="background:var(--bg-base); height:8px; border-radius:4px; overflow:hidden;">
+                                    <div id="refUploadBar" style="height:100%; width:0%; border-radius:4px; background:linear-gradient(90deg,#6c51a4,var(--accent-gold)); transition:width 0.2s ease;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Hasil fileName dari server (muncul setelah sukses) -->
+                            <div id="refApiResultBox" style="display:none; background:var(--bg-base); border:1px solid rgba(78,159,61,0.35); border-radius:8px; padding:10px 14px; gap:8px; flex-direction:column;">
+                                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">✅ Upload Berhasil — fileName (dikirim ke Node 125)</div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <code id="refApiResultText" style="font-family:var(--font-mono); font-size:13px; color:#6ee06e; flex:1; word-break:break-all;"></code>
+                                    <button class="action-btn" onclick="copyRefApiResult()" style="border-color:rgba(78,159,61,0.4); color:#6ee06e; flex-shrink:0;">📋 Copy</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width action-buttons-group">
+                        <button id="generateBtn" class="generate-btn btn-gold" onclick="executeGeneration()">
+                            <div class="spinner"></div>
+                            <span class="btn-text">✨ 1. Generate Lirik & Tags</span>
+                        </button>
+                        
+                        <button id="sendComfyBtn" class="generate-btn btn-comfy" onclick="sendToHeartmulaComfy()">
+                            <div class="spinner"></div>
+                            <span class="btn-text">🚀 2. Kirim Ke ACE.15 Comfy</span>
+                        </button>
+                    </div>
+
+                    <div class="form-group full-width" style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-top:-6px;">
+                        ✍️ <b style="color:var(--accent-gold);">Sudah punya lirik &amp; tags?</b> Lewati langkah 1 — isi kolom <i>lyrics.txt</i> &amp; <i>tags.txt</i> di bawah (ketik, paste, atau 📂 Load file), lalu langsung klik <b>🚀 2. Kirim Ke ACE.15 Comfy</b>.
+                    </div>
+
+                    <!-- MANUAL REFRESH ROW — selalu terlihat, di luar monitor panel -->
+                    <div class="form-group full-width" style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <button id="btnManualRefresh" class="generate-btn" onclick="manualRefreshTask()" style="flex:1; padding:12px 16px; font-size:13px; background:var(--bg-card); color:var(--accent-gold); border:1px solid rgba(197,160,89,0.3); border-radius:10px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                                <span id="refreshSpinner" class="spinner" style="width:14px; height:14px; border-width:2px; display:none;"></span>
+                                <span id="refreshBtnText">🔄 3. Manual Refresh — Cek Status Task</span>
+                            </button>
+                            <div id="lastRefreshTime" style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono); white-space:nowrap; min-width:90px; text-align:right;"></div>
+                        </div>
+                        <div id="manualRefreshResult" style="display:none; font-size:12px; font-family:var(--font-mono); padding:8px 12px; border-radius:6px; background:var(--bg-base); border:1px solid var(--border-color);"></div>
+                    </div>
+
+                    <div class="form-group full-width comfy-monitor-panel" id="rhMonitorPanel">
+                        
+                        <!-- Header: Status Badge -->
+                        <div class="monitor-header">
+                            <span style="font-size:12px; color:var(--text-muted); font-family:var(--font-mono); font-weight:600; letter-spacing:0.5px;">⚙ RUNNINGHUB MONITOR</span>
+                            <span id="monitorStatusText" class="status-badge status-idle">IDLE</span>
+                        </div>
+
+                        <!-- Progress Bar + Countdown -->
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span id="monitorLogMessage" style="font-size:12px; color:var(--text-secondary); font-family:var(--font-mono);">Menunggu trigger antrean...</span>
+                                <span id="monitorCountdown" style="font-size:12px; font-family:var(--font-mono); color:var(--text-muted);"></span>
+                            </div>
+                            <!-- Task ID label di atas progress bar -->
+                            <div style="display:flex; align-items:center; gap:8px; background:var(--bg-base); border:1px solid var(--border-color); border-radius:6px; padding:6px 10px;">
+                                <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono); text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap;">Task ID:</span>
+                                <span id="monitorTaskId" style="font-size:12px; color:var(--accent-gold); font-family:var(--font-mono); font-weight:700; flex:1; word-break:break-all;">—</span>
+                                <button onclick="copyTaskId()" style="background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:11px; padding:0 4px; transition:var(--transition);" title="Copy Task ID" onmouseover="this.style.color='var(--accent-gold)'" onmouseout="this.style.color='var(--text-muted)'">📋</button>
+                            </div>
+                            <div class="progress-track">
+                                <div id="monitorProgressBar" class="progress-bar"></div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">
+                                <span id="monitorAttemptInfo"></span>
+                                <span id="monitorElapsedTime"></span>
+                            </div>
+                        </div>
+
+
+                        <!-- Audio Player + Download (muncul saat sukses) -->
+                        <div id="monitorAudioResult" style="display:none; flex-direction:column; gap:10px; border-top:1px solid var(--border-color); padding-top:12px;">
+                            <div style="font-size:12px; font-weight:600; color:#6ee06e; font-family:var(--font-mono); letter-spacing:0.5px;">🎵 AUDIO SIAP DIPUTAR</div>
+                            <audio id="heartmulaAudioNode" controls style="width:100%; height:36px; border-radius:6px; outline:none;"></audio>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                <button id="btnPlayAudio" class="generate-btn" onclick="playGeneratedAudio()" style="padding:12px; font-size:13px; background:#1a2a1a; color:#6ee06e; border:1px solid rgba(78,159,61,0.4); border-radius:10px;">
+                                    ▶ Play Audio
+                                </button>
+                                <button id="btnDownloadAudio" class="generate-btn btn-comfy" style="padding:12px; font-size:13px; border-radius:10px;">
+                                    ⬇️ Download
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="historyView" class="view-section">
+                <div class="section-header">
+                    <h2>Audio History Log</h2>
+                    <p>Menampilkan hingga 10 rekaman sesi pembuatan lirik terakhir yang tersimpan secara lokal.</p>
+                </div>
+                <div id="historyContainer" class="history-list"></div>
+            </section>
+
+            <section id="settingsView" class="view-section">
+                <div class="section-header">
+                    <h2>Engine Settings & Control</h2>
+                    <p>Manajemen data global aplikasi, validasi token keamanan, dan konfigurasi cache lokal.</p>
+                </div>
+                <div class="studio-card form-grid">
+                    <div class="form-group full-width">
+                        <label>Auto-Save Generation History</label>
+                        <select id="cfgAutoSave">
+                            <option value="true">Aktif (Simpan Otomatis Ke LocalStorage)</option>
+                            <option value="false">Nonaktifkan Penyimpanan</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width" style="margin-top: 20px;">
+                        <button class="action-btn" style="background:#E05A47; color:#fff; padding:12px; border:none; font-weight:600;" onclick="resetEngineData()">🚨 RESET & KOSONGKAN SEMUA DATA APLIKASI</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <section class="right-panel">
+            <h3 class="panel-title">Studio Monitor Output</h3>
+
+            <div class="output-card text-center" style="border-color: #6c51a4;" id="audioPlayerCard">
+                <div class="card-header">
+                    <span class="card-title" style="color:#a98fff;">🎧 Live Generated Audio</span>
+                    <div class="card-actions">
+                        <button class="action-btn" style="background:#443266; color:#fff;" id="btnDownloadAudio">Download MP3</button>
+                    </div>
+                </div>
+                <div class="audio-player-container" id="playerContainer" style="display: flex;">
+                    <audio id="heartmulaAudioNode" controls src=""></audio>
+                </div>
+            </div>
+
+            <div class="output-card">
+                <div class="card-header">
+                    <span class="card-title">📄 assets/lyrics.txt (Editable)</span>
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="loadTextIntoField('lyricsOutput')">📂 Load</button>
+                        <button class="action-btn" onclick="clearField('lyricsOutput')">Clear</button>
+                        <button class="action-btn" onclick="copyText('lyricsOutput')">Copy</button>
+                        <button class="action-btn" onclick="downloadFile('lyricsOutput', 'lyrics.txt')">Download</button>
+                    </div>
+                </div>
+                <textarea id="lyricsOutput" class="lyrics-display-textarea" placeholder="Lirik lagu yang di-generate akan muncul di sini lengkap dengan tag aransemen..."></textarea>
+            </div>
+
+            <div class="output-card">
+                <div class="card-header">
+                    <span class="card-title">🏷️ assets/tags.txt (Editable)</span>
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="loadTextIntoField('tagsOutput')">📂 Load</button>
+                        <button class="action-btn" onclick="clearField('tagsOutput')">Clear</button>
+                        <button class="action-btn" onclick="copyText('tagsOutput')">Copy</button>
+                        <button class="action-btn" onclick="downloadFile('tagsOutput', 'tags.txt')">Download</button>
+                    </div>
+                </div>
+                <textarea id="tagsOutput" class="tags-editable-display" placeholder="Deskripsi naratif musik ACE Step 1.5 akan muncul di sini (contoh: K-pop: A slick, maximalist track that genre-hops...)"></textarea>
+            </div>
+
+            <div class="output-card">
+                <div class="card-header">
+                    <span class="card-title">▶ Terminal Bash Target</span>
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="copyText('terminalOutput')">Copy Script</button>
+                    </div>
+                </div>
+                <div id="terminalOutput" class="terminal-display">python ./examples/run_music_generation.py \ ...</div>
+            </div>
+
+            <div class="output-card">
+                <div class="card-header">
+                    <span class="card-title">📊 Session Song Info</span>
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Langgam</div>
+                        <div id="infoLang" class="info-val">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Genre</div>
+                        <div id="infoGenre" class="info-val">-</div>
+                    </div>
+                    <div class="info-item full-width">
+                        <div class="info-label">Kombinasi Mood</div>
+                        <div id="infoMood" class="info-val">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Vokal</div>
+                        <div id="infoVocal" class="info-val">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Estimasi Durasi</div>
+                        <div id="infoDuration" class="info-val">00:00</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+        // ===== PROXY RUNNINGHUB (Cloudflare Worker) — ganti dua nilai ini setelah deploy Worker =====
+        const RH_PROXY_BASE  = 'https://ace-rh-proxy.jitooeb.workers.dev';
+        const RH_PROXY_TOKEN = 'sarjitoautocad12@';
+        function proxyReady() {
+            if (RH_PROXY_BASE.includes('GANTI') || RH_PROXY_TOKEN.includes('GANTI')) {
+                alert('⚠️ Proxy belum dikonfigurasi. Edit RH_PROXY_BASE dan RH_PROXY_TOKEN di bagian atas script file HTML ini (isi dengan URL Worker dan APP_TOKEN Anda).');
+                return false;
+            }
+            return true;
+        }
+        // =========================================================================================
+
+        // State Management Global
+        let appState = {
+            history: [],
+            activeStructure: "[intro],[verse],[chorus],[verse],[chorus],[bridge],[chorus],[outro]",
+            extractedLyrics: "",
+            extractedTags: "",
+            referenceAudioFilename: null,
+            activeTaskId: null,
+            activeRhKey: null
+        };
+
+        // System Lifecycle Init
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalStorageData();
+            initStructureSelector();
+            initMoodPillsSelector();
+            generateTerminalCommand();
+            checkApiConnection();
+
+            // Sembunyikan player card di awal sebelum ada audio sukses
+            document.getElementById('audioPlayerCard').style.display = 'none';
+
+            const dropdowns = ['paramLanguage', 'paramGenre', 'paramVocal', 'paramInstrument', 'paramLMPreset'];
+            dropdowns.forEach(id => {
+                const el = document.getElementById(id); if (el) el.addEventListener('change', generateTerminalCommand);
+            });
+
+            // MODE MANUAL: aktifkan tombol kirim jika lirik & tags terisi
+            ['lyricsOutput', 'tagsOutput'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => { smartSplitPaste(); syncSendButton(); });
+            });
+            syncSendButton();
+
+            // Init genre hint on load
+            onGenreChange();
+            // Init LM preset hint on load
+            onLMPresetChange();
+        });
+
+        function loadLocalStorageData() {
+            if(localStorage.getItem('hm_apikey')) document.getElementById('apiKey').value = localStorage.getItem('hm_apikey');
+            if(localStorage.getItem('hm_rh_apikey')) document.getElementById('rhApiKey').value = localStorage.getItem('hm_rh_apikey');
+            document.getElementById('rhWorkflowId').value = localStorage.getItem('hm_rh_wfid') || '2059810434101895169';
+            document.getElementById('endpointInput').value = localStorage.getItem('hm_endpoint') || 'https://api.siliconflow.com/v1/chat/completions';
+            document.getElementById('modelInput').value = localStorage.getItem('hm_model') || 'deepseek-ai/DeepSeek-V3';
+            if(localStorage.getItem('hm_autosave')) document.getElementById('cfgAutoSave').value = localStorage.getItem('hm_autosave');
+
+            const cachedHistory = localStorage.getItem('hm_history_log');
+            if(cachedHistory) {
+                appState.history = JSON.parse(cachedHistory);
+                renderHistoryList();
+                updateStatsDashboard();
+            }
+        }
+
+        async function checkApiConnection() {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            const endpoint = document.getElementById('endpointInput').value || 'https://api.siliconflow.com/v1/chat/completions';
+            
+            try {
+                const url = new URL(endpoint);
+                indicator.className = 'status-indicator online';
+                text.innerText = "Engine Endpoint Ready";
+            } catch(e) {
+                indicator.className = 'status-indicator offline';
+                text.innerText = "Invalid Endpoint Link";
+            }
+        }
+
+        function togglePass(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function switchView(viewId, menuEl) {
+            document.body.classList.remove('show-output');
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`${viewId}View`).classList.add('active');
+            menuEl.classList.add('active');
+        }
+
+        function initMoodPillsSelector() {
+            const container = document.getElementById('moodContainer');
+            const pills = container.querySelectorAll('.pill');
+            pills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    pill.classList.toggle('selected');
+                    generateTerminalCommand();
+                });
+            });
+        }
+
+        // ERA OPTIONS per genre
+        const ERA_OPTIONS = {
+            'pop': [
+                { value: '2010s indie pop, modern bedroom pop aesthetic',         label: '2010s — Indie Pop / Bedroom Pop' },
+                { value: '2000s teen pop, polished mainstream pop production',    label: '2000s — Teen Pop / Mainstream' },
+                { value: '90s pop, classic MTV era, radio-friendly production',   label: '90s — MTV Era Pop' },
+                { value: 'modern 2020s pop, lo-fi pop, digital production',       label: '2020s — Modern / Lo-Fi Pop' },
+                { value: '80s synth-pop, new wave, electronic pop production',    label: '80s — Synth-Pop / New Wave' },
+            ],
+            'rock': [
+                { value: '90s alternative rock, grunge-influenced, raw production',       label: '90s — Alternative / Grunge' },
+                { value: '2000s post-grunge, anthemic rock, polished production',         label: '2000s — Post-Grunge / Anthemic' },
+                { value: '70s classic rock, blues-influenced, vintage guitar tone',       label: '70s — Classic Rock / Blues Rock' },
+                { value: '80s hard rock, arena rock, big reverb drum production',         label: '80s — Hard Rock / Arena Rock' },
+                { value: '2010s indie rock, garage rock revival, lo-fi rock production',  label: '2010s — Indie Rock / Garage' },
+            ],
+            'slow rock': [
+                { value: '80s power ballad, big reverb, emotional guitar solo, arena sound',     label: '80s — Power Ballad (Arena)' },
+                { value: '90s grunge ballad, raw emotional, unplugged aesthetic',                label: '90s — Grunge Ballad / Unplugged' },
+                { value: 'early 2000s rock ballad, polished emotional, radio rock',              label: '2000s — Rock Ballad / Radio Rock' },
+                { value: '70s classic rock ballad, vintage analog warmth, organ presence',       label: '70s — Classic Rock Ballad' },
+                { value: '2010s modern rock ballad, cinematic production, layered guitars',      label: '2010s — Cinematic Rock Ballad' },
+            ],
+            'metal': [
+                { value: '80s thrash metal, speed metal, raw aggressive production',                         label: '80s — Thrash / Speed Metal' },
+                { value: '90s melodic death metal, Gothenburg sound, clean and harsh vocal contrast',        label: '90s — Melodic Death Metal (Gothenburg)' },
+                { value: '2000s metalcore, breakdown-heavy, polished heavy production',                      label: '2000s — Metalcore' },
+                { value: '80s heavy metal, NWOBHM, classic metal production, twin guitar',                   label: '80s — Heavy Metal / NWOBHM' },
+                { value: '2010s progressive metal, djent, atmospheric, technical production',                label: '2010s — Progressive / Djent' },
+            ],
+            'ska': [
+                { value: '90s third wave ska, upbeat horn section, ska punk energy',              label: '90s — Third Wave Ska' },
+                { value: 'late 90s ska punk, fast tempo, punk attitude with horns',               label: '90s Late — Ska Punk' },
+                { value: '60s original ska, Jamaican roots, vintage brass, rocksteady feel',      label: '60s — Original Ska / Rocksteady' },
+                { value: '70s two-tone ska, British ska revival, raw punk-ska energy',            label: '70s — Two-Tone Ska (British)' },
+                { value: '2000s ska revival, modern production, clean horn section',              label: '2000s — Ska Revival / Modern' },
+            ],
+            'reggae': [
+                { value: '70s roots reggae, classic Bob Marley era, vintage Jamaican production, one drop rhythm',   label: '70s — Roots Reggae (Classic)' },
+                { value: '80s dancehall reggae, digital riddim, Jamaican sound system culture',                      label: '80s — Dancehall / Digital Riddim' },
+                { value: '90s conscious reggae, Rastafari influence, lush organic production',                       label: '90s — Conscious Reggae' },
+                { value: '70s dub reggae, heavy bass, echo and reverb production, Lee Perry style',                  label: '70s — Dub Reggae (Lee Perry era)' },
+                { value: '2000s modern reggae, polished production, crossover pop-reggae',                           label: '2000s — Modern / Pop Reggae' },
+            ],
+            'indie folk': [
+                { value: '2010s Indonesian indie folk, Payung Teduh era, intimate bedroom recording',     label: '2010s — Indonesian Indie (Payung Teduh Era)' },
+                { value: 'early 2000s bedroom pop, lo-fi indie folk, cassette warmth',                   label: '2000s — Bedroom Pop / Lo-Fi' },
+                { value: '90s indie folk, Elliott Smith aesthetic, sparse arrangement, raw intimate',     label: '90s — Indie Folk (Elliott Smith Style)' },
+                { value: '2010s modern folk, Bon Iver influenced, atmospheric layered production',        label: '2010s — Modern Folk (Bon Iver Style)' },
+                { value: '70s singer-songwriter, acoustic warmth, organic vintage folk production',       label: '70s — Singer-Songwriter / Acoustic Folk' },
+            ],
+            'dangdut': [
+                { value: '90s classic dangdut, Meggy Z style, analog warmth, rich suling flute, traditional kendang', label: '90s — Classic Dangdut (Meggy Z Era)' },
+                { value: '2000s dangdut koplo, Inul era, fast-paced kendang, energetic stage performance feel',     label: '2000s — Early Dangdut Koplo' },
+                { value: '2010s modern koplo, Via Vallen era, polished pop-dangdut production, crisp kendang',     label: '2010s — Modern Pop Koplo' },
+                { value: '2020s campursari koplo, Denny Caknan style, jawa pop fusion, modern digital production',  label: '2020s — Jawa Pop / Campursari Koplo' },
+                { value: '80s vintage dangdut, Rhoma Irama style, rock-influenced dangdut, vintage guitar synth',   label: '80s — Vintage Rock Dangdut (Soneta Era)' },
+            ],
+            'hiphop dut': [
+                { value: '2010s Javanese hiphop, NDX AKA era, raw 808 bass, kendang loop beat, catchy synth hook', label: '2010s — Classic NDX AKA Era' },
+                { value: '2020s modern hiphop koplo, Guyon Waton fusion, heavy 808 sub bass, polished digital mix',label: '2020s — Modern Hiphop Koplo Fusion' },
+                { value: '2000s early Indonesian hiphop, Jogja Hip Hop Foundation style, boom bap beat with traditional elements', label: '2000s — Jogja Hiphop Foundation Style' },
+                { value: 'modern 2020s trap koplo, fast hi-hats, heavy sub bass, electronic kendang sampling',       label: '2020s — Trap Koplo / Electronic Hiphop Dut' },
+            ],
+            'edm': [
+                { value: '2010s big room EDM, festival mainstage, Avicii and Martin Garrix style, supersaw lead', label: '2010s — Big Room / Progressive House' },
+                { value: '2020s melodic EDM, emotional vocal drop, polished sidechain pump, uplifting chords', label: '2020s — Melodic / Emotional EDM' },
+                { value: '2000s trance-influenced EDM, arpeggiated synth, euphoric breakdown', label: '2000s — Trance-Influenced EDM' },
+            ],
+            'dubstep': [
+                { value: '2010s Skrillex-era dubstep, aggressive wobble bass, brostep, hard-hitting drop', label: '2010s — Brostep Era' },
+                { value: '2000s UK dubstep, deep sub bass, sparse halfstep drums, dark minimal', label: '2000s — Classic UK Dubstep' },
+                { value: '2020s melodic dubstep, emotional vocal, lush pads, wobble drop', label: '2020s — Melodic Dubstep' },
+            ],
+            'house': [
+                { value: '1990s deep house, warm Rhodes chords, soulful vocal, classic 909 drums', label: '1990s — Deep / Classic House' },
+                { value: '2010s tropical house, plucky marimba, laid-back vocal, summer feel', label: '2010s — Tropical House' },
+                { value: '2020s future house and afro house, percussive groove, rolling bassline', label: '2020s — Afro / Future House' },
+            ],
+            'funkot': [
+                { value: '2000s Indonesian funkot, fast breakbeat, hard dugem synth, club anthem', label: '2000s — Classic Funkot Dugem' },
+                { value: '2010s remix funkot, breakbeat kick, jedag-jedug bass, DJ party energy', label: '2010s — Remix Funkot / Breakbeat' },
+                { value: '2020s modern breakbeat, hard trance synth, kendang sample, high-energy dance', label: '2020s — Modern Breakbeat Funkot' },
+            ],
+            'nu-dubstep': [
+                { value: '2010s metalstep, Excision and Svdden Death style, down-tuned guitar, heavy wobble', label: '2010s — Metalstep Era' },
+                { value: '2020s nu-dubstep, djent riffs, brutal drop, screamed vocals, cinematic sound design', label: '2020s — Djent × Dubstep' },
+                { value: '2010s nu-metal meets dubstep, Linkin Park-influenced, rap-sung vocal, heavy bass drop', label: '2010s — Nu-Metal Dubstep Hybrid' },
+            ],
+            'pop ballad': [
+                { value: '2000s Indonesian pop ballad, polished emotional production, lush strings',            label: '2000s — Pop Ballad Radio (Gaya ADA Band / Dewa 19)' },
+                { value: '90s Indonesian pop rock ballad, warm analog production, piano-driven',                label: '90s — Pop-Rock Ballad (Gaya Dewa 19)' },
+                { value: '2010s Indonesian cinematic pop ballad, layered piano and strings, clean modern mix',  label: '2010s — Cinematic Pop Ballad' },
+                { value: '80s Indonesian pop kreatif ballad, soft synth pads, vintage warmth',                  label: '80s — Pop Kreatif Ballad' },
+                { value: '2020s Indonesian acoustic pop ballad, intimate vocal, minimal piano',                 label: '2020s — Acoustic Pop Ballad' },
+            ],
+            'country ballad': [
+                { value: '80s Indonesian folk-country balladeer, acoustic guitar and harmonica, storytelling',   label: '80s — Balada Folk-Country (Gaya Iwan Fals)' },
+                { value: '90s Indonesian country ballad, warm acoustic, pedal steel fill, singer-songwriter',    label: '90s — Country Ballad Singer-Songwriter' },
+                { value: '70s Indonesian folk protest ballad, raw acoustic, harmonica rack',                     label: '70s — Folk Protest Ballad (Raw Acoustic)' },
+                { value: '2010s Indonesian modern country-folk, warm organic production, light banjo accent',    label: '2010s — Modern Country-Folk' },
+            ],
+        };
+
+        // GENRE CHANGE: auto-suggest BPM, Key, instrumen, dan tampilkan hint
+        const GENRE_PROFILES = {
+            'pop': {
+                bpm: 100, key: 'C major',
+                hint: '💡 Pop: BPM 90–120 · Key C/G major · Piano, electric guitar, strings',
+                instruments: 0
+            },
+            'rock': {
+                bpm: 130, key: 'E major',
+                hint: '💡 Rock: BPM 120–145 · Key E/A major · Power chords, drum kit, bass',
+                instruments: 2
+            },
+            'slow rock': {
+                bpm: 80, key: 'A minor',
+                hint: '💡 Slow Rock: BPM 70–95 · Key A/E minor · Overdriven guitar lead, ballad drums',
+                instruments: 4
+            },
+            'metal': {
+                bpm: 160, key: 'E minor',
+                hint: '💡 Metal: BPM 140–200 · Key E/B minor · Heavy distorted guitar, double kick drum',
+                instruments: 6
+            },
+            'ska': {
+                bpm: 140, key: 'G major',
+                hint: '💡 Ska: BPM 120–160 · Key G/D major · Rhythm skank guitar, brass section (trumpet + trombone)',
+                instruments: 8
+            },
+            'reggae': {
+                bpm: 75, key: 'G major',
+                hint: '💡 Reggae: BPM 60–90 · Key G/C major · Offbeat guitar skank, deep bass, organ stabs',
+                instruments: 10
+            },
+            'indie folk': {
+                bpm: 85, key: 'D minor',
+                hint: '💡 Indie (Payung Teduh): BPM 70–100 · Key D/A minor · Fingerpicked acoustic, cajon, intimate feel',
+                instruments: 12
+            },
+            'dangdut': {
+                bpm: 120, key: 'A minor',
+                hint: '💡 Dangdut: BPM 115–135 · Key A/D minor · Kendang, suling bamboo, cengkok vocal, bass groove',
+                instruments: 15
+            },
+            'hiphop dut': {
+                bpm: 96, key: 'C major',
+                hint: '💡 Hiphop Dut (NDX): BPM 90–105 · Key C/G major · 808 bass, kendang loop, catchy synth, rap beat',
+                instruments: 18
+            },
+            'edm': {
+                bpm: 128, key: 'F minor',
+                hint: '💡 EDM: BPM 124–132 · Key F/A minor · supersaw lead, sidechain, build-up & drop',
+                instruments: 20
+            },
+            'dubstep': {
+                bpm: 140, key: 'F minor',
+                hint: '💡 Dubstep: BPM 138–145 (half-time feel) · Key F/E minor · wobble bass, sub, heavy drop',
+                instruments: 22
+            },
+            'house': {
+                bpm: 124, key: 'A minor',
+                hint: '💡 House: BPM 120–128 · Key A/D minor · four-on-the-floor, rolling bass, piano chords',
+                instruments: 24
+            },
+            'funkot': {
+                bpm: 160, key: 'G minor',
+                hint: '💡 Funkot / Breakbeat: BPM 150–170 · Key G/A minor · fast breakbeat, hard synth, jedag-jedug',
+                instruments: 26
+            },
+            'nu-dubstep': {
+                bpm: 140, key: 'E minor',
+                hint: '💡 Nu-Dubstep: BPM 140–150 · Key E minor · distorted guitar, wobble bass, brutal drop',
+                instruments: 28
+            },
+            'pop ballad': {
+                bpm: 72, key: 'D major',
+                hint: '💡 Pop Ballad: BPM 64–80 · Key D/G major atau A minor · Grand piano, soft strings, brushed drums · puncak chorus di vokal /a/ atau /o/',
+                instruments: 30
+            },
+            'country ballad': {
+                bpm: 88, key: 'G major',
+                hint: '💡 Country Ballad: BPM 78–100 · Key G/D major · Fingerpicked acoustic, harmonica, brushed drums · lirik bercerita, bahasa lugas',
+                instruments: 32
+            },
+        };
+
+        function onGenreChange() {
+            const sel = document.getElementById('paramGenre');
+            const genre = sel.value;
+            const profile = GENRE_PROFILES[genre];
+            if (!profile) return;
+
+            // Auto-suggest BPM
+            document.getElementById('paramBPM').value = profile.bpm;
+
+            // Auto-suggest Key
+            const keySelect = document.getElementById('paramKeyscale');
+            for (let i = 0; i < keySelect.options.length; i++) {
+                if (keySelect.options[i].value === profile.key) {
+                    keySelect.selectedIndex = i;
+                    break;
+                }
+            }
+
+            // Auto-select matching instrument
+            const instrSel = document.getElementById('paramInstrument');
+            instrSel.selectedIndex = profile.instruments;
+
+            // Show/hide melodic instrument dropdown — hanya untuk Pop
+            const melodicGroup = document.getElementById('melodicInstrumentGroup');
+            if (genre === 'pop') {
+                melodicGroup.style.display = 'block';
+                updateMelodicHint();
+            } else {
+                melodicGroup.style.display = 'none';
+            }
+
+            // Show genre hint
+            document.getElementById('genreHint').innerText = profile.hint;
+
+            // Populate era dropdown
+            const eraSel = document.getElementById('paramEra');
+            const eras = ERA_OPTIONS[genre] || [];
+            eraSel.innerHTML = '';
+            eras.forEach((era, i) => {
+                const opt = document.createElement('option');
+                opt.value = era.value;
+                opt.textContent = era.label;
+                if (i === 0) opt.selected = true;
+                eraSel.appendChild(opt);
+            });
+
+            updateEraHint();
+            generateTerminalCommand();
+        }
+
+        const MELODIC_INSTRUMENT_MAP = {
+            'random':   null, // will be resolved at generate time
+            'acoustic': 'fingerpicked acoustic guitar melodic lead, prominent acoustic guitar riff, warm acoustic tone, Michael Jackson style acoustic hook',
+            'electric': 'clean electric guitar melodic riff, prominent electric guitar lead, bright clean tone, Michael Jackson style guitar hook',
+            'violin':   'expressive violin melody, prominent violin lead, emotional string melody, Michael Jackson style orchestral hook',
+            'piano':    'melodic piano hook, prominent piano riff, memorable piano melody, Michael Jackson style piano lead',
+            'bass':     'prominent melodic bass line, groovy melodic bass riff, bass-forward mix, Michael Jackson style bass hook',
+        };
+
+        const MELODIC_INSTRUMENT_KEYS = ['acoustic', 'electric', 'violin', 'piano', 'bass'];
+
+        function getResolvedMelodicInstrument() {
+            const val = document.getElementById('paramMelodicInstrument').value;
+            if (val === 'random') {
+                const randomKey = MELODIC_INSTRUMENT_KEYS[Math.floor(Math.random() * MELODIC_INSTRUMENT_KEYS.length)];
+                // Update hint to show what was picked
+                const names = { acoustic: 'Gitar Akustik', electric: 'Gitar Listrik', violin: 'Biola', piano: 'Piano', bass: 'Bass' };
+                document.getElementById('melodicHint').innerText = `🎲 AI memilih: ${names[randomKey]} untuk generate ini`;
+                return MELODIC_INSTRUMENT_MAP[randomKey];
+            }
+            return MELODIC_INSTRUMENT_MAP[val];
+        }
+
+        function updateMelodicHint() {
+            const val = document.getElementById('paramMelodicInstrument').value;
+            const hint = document.getElementById('melodicHint');
+            if (val === 'random') {
+                hint.innerText = '🎲 Instrumen melodi akan dipilih secara acak setiap kali Generate ditekan';
+            } else {
+                const labels = {
+                    acoustic: 'Gitar Akustik akan jadi melodi utama — warm, fingerpicked, seperti karya Quincy Jones',
+                    electric: 'Gitar Listrik clean akan jadi melodi utama — bright, riff-driven, ala Beat It',
+                    violin:   'Biola akan jadi melodi utama — emotional, expressive, ala Stranger in Moscow',
+                    piano:    'Piano akan jadi melodi utama — hooky, memorable, ala Man in the Mirror',
+                    bass:     'Bass akan jadi melodi utama — groovy, prominent, ala Billie Jean',
+                };
+                hint.innerText = labels[val] || '';
+            }
+        }
+
+        function updateEraHint() {
+            const eraSel = document.getElementById('paramEra');
+            const eraHint = document.getElementById('eraHint');
+            if (!eraSel || eraSel.options.length === 0) return;
+            const selected = eraSel.options[eraSel.selectedIndex];
+            if (selected) {
+                eraHint.innerText = `🎙️ Sound reference: "${selected.value.split(',')[0]}"`;
+            }
+        }
+
+        const LM_PRESET_HINTS = {
+            '0.60|0.75': '🎯 Kloning Ketat — LM sangat patuh pada referensi. Cocok jika genre referensi = genre target. Hindari jika beda genre (mis. pop → rock).',
+            '0.75|0.85': '🎵 Mirip Referensi — Nuansa referensi terasa kuat tapi ada sedikit ruang improvisasi. Cocok untuk cover faithful atau remake dengan karakter serupa.',
+            '0.85|0.90': '⚖️ Seimbang — Default ACE Step. Paling banyak diuji, paling aman untuk semua genre. Titik awal yang baik untuk eksplorasi.',
+            '0.95|0.95': '🎨 Variasi Bebas — LM lebih berani mengambil keputusan yang tidak terduga. Cocok saat mau hasil yang terinspirasi referensi tapi punya karakter sendiri.',
+            '1.00|1.00': '🌪️ Eksperimental — LM bebas total. Bisa menghasilkan sesuatu yang sangat unik atau sangat aneh. Gunakan untuk eksplorasi penuh tanpa ekspektasi.',
+        };
+
+        function onLMPresetChange() {
+            const sel = document.getElementById('paramLMPreset');
+            if (!sel) return;
+            const val = sel.value;
+            const hint = document.getElementById('lmPresetHint');
+            if (hint) hint.innerText = LM_PRESET_HINTS[val] || '';
+            generateTerminalCommand();
+        }
+
+        function initStructureSelector() {
+            const container = document.getElementById('structureContainer');
+            const pills = container.querySelectorAll('.pill');
+            pills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    pills.forEach(p => p.classList.remove('selected'));
+                    pill.classList.add('selected');
+                    appState.activeStructure = pill.getAttribute('data-struct');
+                    generateTerminalCommand();
+                });
+            });
+        }
+
+        function updateSliderLabel(type, val) {
+            // Kept for compatibility — sliders removed in mod22
+        }
+
+        function generateTerminalCommand() {
+            const lmPresetVal = document.getElementById('paramLMPreset') 
+                ? document.getElementById('paramLMPreset').value 
+                : '0.85|0.90';
+            const [temp, topP] = lmPresetVal.split('|');
+            const bpm = document.getElementById('paramBPM') ? document.getElementById('paramBPM').value : 100;
+            const key = document.getElementById('paramKeyscale') ? document.getElementById('paramKeyscale').value : 'C major';
+
+            const bashStr = `python ./examples/run_music_generation.py \\\n  --model_path=./ckpt \\\n  --version="3B" \\\n  --lyrics_path=./assets/lyrics.txt \\\n  --tags_path=./assets/tags.txt \\\n  --temperature=${temp} \\\n  --top_p=${topP} \\\n  --bpm=${bpm} \\\n  --key="${key}" \\\n  --output_path=./assets/output.mp3`;
+            
+            document.getElementById('terminalOutput').innerText = bashStr;
+            updateLiveDashboardStats();
+        }
+
+        function getSelectedMoods() {
+            const activeMoods = [];
+            document.getElementById('moodContainer').querySelectorAll('.pill.selected').forEach(p => {
+                activeMoods.push(p.innerText);
+            });
+            return activeMoods.length > 0 ? activeMoods.join(', ') : 'General';
+        }
+
+        function updateLiveDashboardStats() {
+            const langSelect = document.getElementById('paramLanguage');
+            const genreSelect = document.getElementById('paramGenre');
+            const vocalSelect = document.getElementById('paramVocal');
+
+            if(langSelect && langSelect.options.length > 0) {
+                document.getElementById('infoLang').innerText = langSelect.options[langSelect.selectedIndex].text;
+            }
+            if(genreSelect && genreSelect.options.length > 0) {
+                document.getElementById('infoGenre').innerText = genreSelect.options[genreSelect.selectedIndex].text;
+            }
+            document.getElementById('infoMood').innerText = getSelectedMoods();
+            if(vocalSelect && vocalSelect.options.length > 0) {
+                document.getElementById('infoVocal').innerText = vocalSelect.options[vocalSelect.selectedIndex].text;
+            }
+
+            const tagCount = (appState.activeStructure.match(/\[/g) || []).length;
+            const estimatedSeconds = tagCount * 35; 
+            const mins = Math.floor(estimatedSeconds / 60);
+            const secs = estimatedSeconds % 60;
+            document.getElementById('infoDuration').innerText = `~${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // GENRE-ADAPTIVE SYSTEM PROMPT BUILDER
+        function buildSystemPrompt(genre, era, melodicInstrument) {
+            const eraLine = era
+                ? `7. Era Reference    → ${era.split(',')[0].trim()}`
+                : `7. Era Reference    → contemporary, unspecified era`;
+
+            const DEFAULT_TAG_RULES = `TAG RULES:
+TAGS must cover exactly these 7 dimensions. DO NOT include tempo, BPM, or speed words — those are handled by separate metadata parameters.
+
+1. Genre/Style      → e.g. Indonesian indie folk
+2. Mood/Atmosphere  → e.g. melancholic, intimate
+3. Core Instruments → e.g. fingerpicked acoustic guitar, cajon
+4. Timbre Texture   → e.g. warm, airy, raw  ← REQUIRED, do not skip
+5. Vocal Character  → e.g. breathy female vocal
+6. Production Style → e.g. bedroom recording, lo-fi mix
+${eraLine}  ← REQUIRED, do not skip
+
+Format: single line, comma-separated, maximum 20 words total. No full sentences. No markdown. No tempo words.`;
+
+            const DANGDUT_TAG_RULES = `TAG RULES (DANGDUT - these OVERRIDE every other tag instruction in this prompt):
+Write TAGS as ONE line, comma-separated, 9 items, in EXACTLY this order:
+1. Indonesian
+2. dangdut koplo   (use "classic dangdut" only if the era/instrument clearly points to classic dangdut)
+3. expressive <vocal chosen by user> with vibrato   (e.g. "expressive male vocal with vibrato", "expressive female vocal with vibrato")
+4. driving kendang and tabla percussion
+5. groovy bass
+6. synth strings
+7. suling flute
+8. upbeat
+9. joyful dance mood   (short "<mood> dance mood" phrase; keep "joyful" unless the user's mood is clearly sad, then e.g. "bittersweet dance mood")
+Do NOT add timbre words, era names, production-style words, or any BPM/tempo number - BPM is appended automatically by the app.
+Reference TAGS output: Indonesian, dangdut koplo, expressive male vocal with vibrato, driving kendang and tabla percussion, groovy bass, synth strings, suling flute, upbeat, joyful dance mood`;
+
+            const BALLAD_TAG_RULES = (genre === 'pop ballad')
+                ? `TAG RULES (POP BALLAD - these OVERRIDE every other tag instruction in this prompt):
+Write TAGS as ONE line, comma-separated, 10 items, in EXACTLY this order:
+1. Indonesian
+2. pop ballad
+3. emotional <vocal chosen by user> with soft vibrato   (e.g. "emotional female vocal with soft vibrato")
+4. <lead instrument>   (take it from the Instrumentation field; default "grand piano")
+5. soft strings   (or the supporting instrument named in the Instrumentation field)
+6. warm bass guitar
+7. brushed ballad drums
+8. <ONE mood word from the user's mood, in English>   (e.g. bittersweet, longing, yearning)
+9. warm intimate timbre
+10. <era reference: first segment only of the Era field>
+Do NOT add tempo words or any BPM number - BPM is appended automatically by the app. No full sentences. No markdown.
+Reference TAGS output: Indonesian, pop ballad, emotional female vocal with soft vibrato, grand piano, soft strings, warm bass guitar, brushed ballad drums, longing, warm intimate timbre, 2000s Indonesian pop ballad`
+                : `TAG RULES (COUNTRY BALLAD - these OVERRIDE every other tag instruction in this prompt):
+Write TAGS as ONE line, comma-separated, 10 items, in EXACTLY this order:
+1. Indonesian
+2. folk country ballad
+3. warm <vocal chosen by user> with storytelling delivery   (e.g. "warm male vocal with storytelling delivery")
+4. fingerpicked acoustic guitar   (or the lead instrument named in the Instrumentation field)
+5. harmonica   (or pedal steel guitar if the Instrumentation field says so)
+6. soft acoustic bass
+7. light brushed drums
+8. <ONE mood word from the user's mood, in English>   (e.g. wistful, tender, bittersweet)
+9. warm organic timbre
+10. <era reference: first segment only of the Era field>
+Do NOT add tempo words or any BPM number - BPM is appended automatically by the app. No full sentences. No markdown.
+Reference TAGS output: Indonesian, folk country ballad, warm male vocal with storytelling delivery, fingerpicked acoustic guitar, harmonica, soft acoustic bass, light brushed drums, wistful, warm organic timbre, 80s Indonesian folk-country balladeer`;
+
+            const IS_BALLAD = (genre === 'pop ballad' || genre === 'country ballad');
+            const TAG_RULES = IS_BALLAD ? BALLAD_TAG_RULES : (genre === 'dangdut') ? DANGDUT_TAG_RULES : DEFAULT_TAG_RULES;
+
+            const BASE_FORMAT = `OUTPUT FORMAT — strictly follow this, nothing else:
+===TAGS===
+[comma-separated keywords here]
+
+===LYRICS===
+[lyrics with section tags here]
+
+STRUCTURE TAGS format: [Section - modifier], one modifier per tag only.
+Allowed: [Intro - guitar/piano/ambient/distorted/heavy], [Verse - whispered/breathy/spoken/aggressive/groovy], [Pre-Chorus - building], [Chorus - clear/warm/anthemic/heavy/uplifting], [Verse 2 - ...], [Bridge - whispered/building/breakdown], [Final Chorus - ...], [Outro - fade out/soft/heavy], [Guitar Solo], [Piano Interlude], [Brass Break], [Instrumental], [Breakdown]
+
+${TAG_RULES}
+
+LANGUAGE: Strictly use the language specified. OUTPUT: No explanations. No markdown. No code blocks.`;
+
+            const VOWEL_GUIDE = `VOWEL & PITCH GUIDE (pelafalan baku Indonesia/Melayu; hitung BUNYI, bukan huruf):
+- /a/ paling terbuka: puncak chorus dan nada yang ditahan lama.
+- /o/ serta diftong /ai/ dan /au/: haru dan megah, bagus untuk akhir frasa panjang.
+- /u/: gelap dan dalam, cocok untuk penutup frasa dan bagian sendu; hindari di nada tertinggi.
+- /i/ dan /e/: terang, cocok untuk tanjakan (Pre-Chorus: e -> i -> a); /i/ sulit ditahan di nada tinggi.
+- /e/ pepet (schwa) hanya sebagai pengisi di ketukan lemah; jangan di akhir baris yang ditahan.
+- Hindari akhir baris -k, -t, -p. Akhir -n, -m, -ng boleh di baris biasa, tetapi baris yang ditahan atau puncak sebaiknya berakhir vokal terbuka (a/o/u).`;
+
+            const BALLAD_CHECKLIST = `CONSISTENCY VERIFICATION CHECKLIST (run internally before output; fix any failure):
+1. Hitung suku kata tiap baris; selisih maksimal 1 dalam satu bagian.
+2. Chorus: baris pertama dan terakhir berpasangan (silabel sama persis, jumlah kata sama, rima akhir sama, kata isi berbeda).
+3. Baris yang ditahan (akhir Chorus dan Final Chorus) berakhir vokal terbuka /a/ atau /o/; bukan -k/-t/-p dan bukan pepet.
+4. Tidak ada akar kata yang sama dipakai lebih dari dua kali di seluruh lagu (kecuali baris chorus yang diulang utuh).
+5. Tidak ada FORBIDDEN IMAGES.
+6. TAGS: 10 item, urutan sesuai template, tanpa kata tempo atau angka BPM.
+7. Tag struktur lirik memakai satu modifier saja dari daftar yang diizinkan.`;
+
+            const STYLE_RULES = {
+                'pop': `LYRIC STYLE — POP:
+1. CATCHY HOOK. The chorus must have a singable, memorable hook. Its closing line answers the hook with DIFFERENT words but the same rhythm, syllable count, and end rhyme (see CHORUS BOOKEND RULE) — never the same words.
+2. VERSE BUILDS TO PRE-CHORUS. Each verse should increase emotional tension naturally.
+3. RELATABLE SPECIFICITY. Use everyday situations and unexpected concrete objects — not drinks, rain, or windows.
+4. POSITIVE ENERGY IS ALLOWED. Pop can be hopeful, uplifting, celebratory — do not force melancholy.
+5. CLEAN RHYME SCHEME. ABAB or AABB per verse. Chorus rhyme must be consistent.
+
+FORBIDDEN IMAGES (never use): kopi, kafe, hujan di jendela, malam sunyi, duduk sendiri menatap langit-langit, jalanan basah, lampu remang, foto lama.
+Instead use: benda sehari-hari yang tak terduga — sepatu yang salah pasang, charger yang selalu pinjam, alarm yang belum dihapus.
+
+CHORUS SINGABILITY RULES (Pop — target 7-9 syllables per line):
+- HOOK = baris PERTAMA chorus: 5-7 silabel, vokal dominan (A/I/U), kata umum yang langsung dimengerti, berakhir vokal terbuka jika memungkinkan
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 7-9 silabel, konsisten ±1 antar baris
+- Setiap baris = satu ide, tidak dipotong di tengah napas
+- Hindari akhir baris dengan konsonan mati: K, T, P, NG
+- Hitung silabel tiap baris sebelum output — pastikan konsisten`,
+
+                'rock': `LYRIC STYLE — ROCK:
+1. ATTITUDE AND ENERGY. Lyrics feel confident, direct, defiant. No passive voice.
+2. PUNCHY SHORT LINES. Rock lines hit hard. Short. Direct.
+3. ANTHEMIC CHORUS. Must feel huge — meant to be shouted in a crowd.
+4. VERSE TELLS THE STORY. Set the scene with gritty, real-world imagery.
+5. BRIDGE IS THE PEAK. Builds to the final explosive chorus.
+
+FORBIDDEN IMAGES (never use): kopi, hujan romantis, malam yang sunyi, lampu redup, nostalgia pasif.
+Instead use: jalanan, panggung, keringat, tangan yang mengepal, suara yang terlalu keras.
+
+CHORUS SINGABILITY RULES (Rock — target 6-8 syllables per line):
+- HOOK = baris PERTAMA chorus: 5-7 silabel, kata langsung dan kuat, mudah diteriakkan bersama
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 6-8 silabel, konsisten ±1 antar baris
+- Setiap baris = satu pukulan, pendek dan tegas
+- Hitung silabel tiap baris sebelum output`,
+
+                'slow rock': `LYRIC STYLE — SLOW ROCK:
+1. EMOTIONAL WEIGHT. The genre of heartbreak and longing. Let pain breathe slowly.
+2. GUITAR SOLO SPACE. Leave instrumental space — annotate [Guitar Solo] in lyrics.
+3. LONG MELODIC LINES. Lines can stretch — give the vocal room to sustain.
+4. BUILD ACROSS SECTIONS. Verses quiet. Chorus bigger. Final chorus is the peak.
+5. SPECIFIC LOSS. Write about something specific lost: a person, a moment, a version of yourself.
+
+FORBIDDEN IMAGES (never use): kopi, hujan di jendela, malam sunyi, lilin, foto lama di album.
+Instead use: benda yang tersisa — jaket yang masih berbau parfumnya, nomor yang masih tersimpan tapi tidak pernah ditekan.
+
+CHORUS SINGABILITY RULES (Slow Rock — target 8-10 syllables per line):
+- HOOK = baris PERTAMA chorus: 6-8 silabel, vokal panjang yang bisa di-sustain, berakhir vokal terbuka
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 8-10 silabel, beri ruang untuk sustain vokal
+- Hindari konsonan beruntun yang mempersulit penyanyi
+- Hitung silabel tiap baris sebelum output`,
+
+                'metal': `LYRIC STYLE — METAL:
+1. INTENSITY AND DARKNESS. Themes of struggle, rage, chaos, defiance. Embrace extremity.
+2. AGGRESSIVE PHRASING. Short, punchy, sometimes brutal lines. Language can be raw.
+3. BREAKDOWN SECTION. Include [Breakdown] — lyrically sparse, rhythmically heavy.
+4. CONTRAST IS POWER. Melodic verses against brutal chorus creates maximum impact.
+5. NO CLICHÉS. Darkness and fire are overused. Find fresh imagery for destruction, rebellion, inner conflict.
+
+FORBIDDEN IMAGES (never use): kopi, hujan romantis, malam yang sunyi, lilin, introspeksi pasif.
+Instead use: api yang memakan, tangan yang menghancurkan, dinding yang runtuh, suara yang meledak dari dalam.
+
+CHORUS SINGABILITY RULES (Metal — target 5-7 syllables per line):
+- HOOK = baris PERTAMA chorus: 4-6 silabel, agresif, bisa diteriakkan
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 5-7 silabel, rapat dan padat
+- Boleh berakhir konsonan keras untuk efek agresif (K, T)
+- Hitung silabel tiap baris sebelum output`,
+
+                'ska': `LYRIC STYLE — SKA:
+1. UPBEAT AND CELEBRATORY. Ska is joyful even when serious. The rhythm demands movement.
+2. BRASS BREAKS. Leave space for [Brass Break] sections — annotate these in lyrics.
+3. CALL AND RESPONSE. Back-and-forth between lead vocal and backing vocals.
+4. PUNCHY RHYTHMIC DELIVERY. Lines land on the offbeat skank. Keep lines short and rhythmic.
+5. SOCIAL OR FUN THEMES. Often has a message but delivers it with energy and a smile.
+
+FORBIDDEN IMAGES (never use): kopi, hujan melankolis, malam sepi, duduk sendiri, introspeksi sunyi.
+Instead use: jalanan yang ramai, teman-teman, pesta, gerakan bersama, kota yang berdenyut.
+
+CHORUS SINGABILITY RULES (Ska — target 7-8 syllables per line):
+- HOOK = baris PERTAMA chorus: 6-7 silabel, ritmis, terasa bouncy di offbeat
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 7-8 silabel, konsisten dan ritmis
+- Kata-kata yang terasa "melenting" saat dinyanyikan
+- Hitung silabel tiap baris sebelum output`,
+
+                'reggae': `LYRIC STYLE — REGGAE:
+1. LAID-BACK GROOVE. Reggae breathes slow. Lines have space. Do not rush the phrasing.
+2. POSITIVE OR CONSCIOUS THEMES. Love, unity, resistance, spiritual connection — reggae soul.
+3. REPETITION AS MANTRA. The chorus keeps a mantra-like feel through a repeated idea, rhythm, and rhyme sound — but the first and last chorus lines must use different words (see CHORUS BOOKEND RULE).
+4. ONE DROP RHYTHM. Lyrics feel like they drop on beat 3 — leave air after each line.
+5. NATURE IMAGERY IS WELCOME HERE. Unlike indie, reggae earns its natural references: sun, river, earth, roots.
+
+FORBIDDEN: kopi modern, kafe urban, malam yang dingin, gadget, teknologi.
+Instead use: matahari, tanah, akar, angin, sungai, komunitas.
+
+CHORUS SINGABILITY RULES (Reggae — target 7-9 syllables per line):
+- HOOK = baris PERTAMA chorus: 6-8 silabel, terasa santai dan mengalir, berakhir vokal terbuka
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 7-9 silabel, ada "ruang napas" antar kata
+- Hindari kata yang terburu-buru atau cluster konsonan susah
+- Hitung silabel tiap baris sebelum output`,
+
+                'indie folk': `LYRIC STYLE — INDIE / PAYUNG TEDUH:
+1. STILLNESS OVER DRAMA. No big emotional declarations. Small specific details carry the feeling.
+2. CONCRETE IMAGE PER VERSE. One physical anchor per verse — specific and unexpected.
+3. REPETITION AS MOTIF. Key words MAY repeat across sections — use it as a lyrical device.
+4. DROP INTO THE MIDDLE. Start mid-scene. The listener arrives late to something that already matters.
+5. SHORT LINES ARE POWER. A 4-word line that lands beats a 12-word line that explains.
+6. NO STACKED ADJECTIVES. One precise image. Never stack vague descriptors in one line.
+7. NATURE REFERENCES: only as THE central metaphor, explored with depth — not scattered shorthand.
+
+
+FORBIDDEN ANCHORS (overused, never use):
+- kopi, kafe, secangkir apapun
+- hujan yang jatuh di jendela
+- malam yang sunyi / sepi
+- duduk sendiri menatap langit-langit
+- jalanan basah setelah hujan
+- lampu remang / lilin menyala
+- foto lama / album kenangan
+
+Instead reach for the unexpected:
+GOOD: kunci yang tidak pas lagi di lubangnya
+GOOD: alarm yang masih tersimpan namanya
+GOOD: tanaman yang lupa disiram tiga minggu
+BAD: anything involving drinks, rain, or dim lighting
+
+
+CHORUS SINGABILITY RULES (Indie — target 6-8 syllables per line):
+- HOOK = baris PERTAMA chorus: 5-7 silabel, intim, seperti berbicara langsung, berakhir vokal terbuka
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 6-8 silabel, terasa seperti percakapan yang tulus
+- Satu ide per baris — tidak ada yang dipaksakan
+- Hitung silabel tiap baris sebelum output`,
+
+                    'dangdut': `LYRIC STYLE — DANGDUT:
+1. CENGKOK & EMOTIONAL FLAVOR. Lyrics must feel dramatic, expressive, and deeply resonant. Themes often revolve around love, heartbreak, or hard work.
+2. DANCEABLE MELANCHOLY. Even when lyrics express sadness, the rhythm encourages movement.
+3. CATCHY SING-ALONG HOOK. The chorus must be easy to remember and sing along with immediately.
+4. CALL TO INSTRUMENT. Leave space or annotate sections for instrument solos like [Suling Solo] or [Kendang Break].
+5. RHETORICAL & PLAYFUL PHRASING. Use expressive Indonesian/Javanese conversational tropes (e.g., aduh, aduhai, mengapa, kowe).
+
+FORBIDDEN IMAGES (never use): kopi di kafe, hujan di jendela, malam sunyi di kamar, gadget, scrolling media sosial.
+
+
+CHORUS SINGABILITY RULES (Dangdut — target 7-9 syllables per line):
+- HOOK = baris PERTAMA chorus: 6-8 silabel, kata-kata dramatis yang mengundang cengkok vokal, berakhir vokal terbuka (A/I/O)
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 7-9 silabel, mengalir mulus sesuai ayunan kendang
+- Hindari frasa yang terlalu kaku atau terlalu akademis
+- Hitung silabel tiap baris sebelum output`,
+
+                'pop ballad': `LYRIC STYLE — POP BALLAD (Indonesian, poetic, emotional, remix-friendly):
+1. POETIC DICTION. Pilih kata puitis bernuansa sastra dengan metafora tajam dan segar, dalam semangat balada pop/rock Indonesia 90-an dan 2000-an: dramatis, tulus, tidak murahan. Ini inspirasi estetika saja: JANGAN menyalin, mengutip, atau memparafrasekan lirik lagu yang sudah ada.
+2. EMOTIONAL ARC. Verse 1 = situasi dan kehilangan. Verse 2 = pergulatan batin. Pre-Chorus = menanjak. Chorus = pernyataan emosi inti yang bisa dinyanyikan bersama. Bridge = kontras atau pasrah. Final Chorus = puncak (klimaks). Outro = lembut.
+3. ONE CORE IMAGE. Kembangkan satu citra utama secara konsisten; jangan menumpuk banyak metafora acak.
+4. REMIX-FRIENDLY. Jumlah suku kata per baris konsisten dalam satu bagian, baris yang ditahan berakhir vokal terbuka, rima akhir tegas (ABAB atau AABB) supaya mudah dipindah ke groove dangdut.
+
+FORBIDDEN IMAGES (never use): kopi, kafe, hujan di jendela, malam sunyi, lampu remang, foto lama, lilin, duduk menatap langit-langit.
+Instead use: citra konkret yang puitis — dermaga, sauh, tungku yang padam, cermin retak, surat yang tak terkirim, jam dinding yang berhenti.
+
+${VOWEL_GUIDE}
+
+CHORUS SINGABILITY RULES (Pop Ballad — target 9-11 syllables per line):
+- HOOK = baris PERTAMA chorus: 8-10 silabel, kata dramatis yang langsung dimengerti, berakhir vokal terbuka (/a/ atau /o/)
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 9-11 silabel, konsisten ±1 antar baris
+- Verse: 10-12 silabel per baris, konsisten dalam satu bait
+- Baris terakhir Final Chorus (klimaks) WAJIB berakhir /a/ atau /o/ dan layak ditahan lama
+- Hitung silabel tiap baris sebelum output
+
+${BALLAD_CHECKLIST}`,
+
+                'country ballad': `LYRIC STYLE — COUNTRY BALLAD (balada folk-country bercerita, semangat penyanyi balada jalanan Indonesia era 80-an):
+1. STORYTELLING. Verse bercerita seperti pengamat yang jujur: tokoh, tempat, dan kejadian konkret (ibu, ayah, anak, buruh, pedagang kecil, anak jalanan). Bahasa sehari-hari yang lugas, bukan bahasa sastra yang rumit.
+2. HUMAN AND SOCIAL OBSERVATION. Tema: kasih keluarga dan pengorbanan, hidup orang kecil, kesenjangan, kritik sosial yang halus dan tajam lewat ironi atau kontras. Tanpa menggurui, tanpa kebencian, tanpa menyebut nama tokoh, partai, atau instansi nyata.
+3. SIMPLE HYMN-LIKE CHORUS. Chorus pendek, hangat, mudah dinyanyikan bersama; satu pesan inti yang diulang dengan kata berbeda.
+4. CONCRETE IMAGERY. Setiap bait memuat minimal satu benda atau tempat nyata.
+5. HONEST ENDING. Akhir lagu boleh pahit atau pasrah, tetapi tulus; jangan dipaksakan bahagia atau dramatis berlebihan.
+6. Ini inspirasi gaya saja: JANGAN menyalin, mengutip, atau memparafrasekan lirik lagu yang sudah ada, dan jangan memakai judul lagu orang lain.
+
+FORBIDDEN IMAGES (never use): kopi, kafe, hujan di jendela, malam sunyi, lampu remang, foto lama, gadget, scrolling media sosial.
+Instead use: sandal jepit yang tipis, sepeda tua, warung nasi di pinggir jalan, terminal, tungku, atap bocor, buku tabungan, ember dan sumur.
+
+${VOWEL_GUIDE}
+
+CHORUS SINGABILITY RULES (Country Ballad — target 8-10 syllables per line):
+- HOOK = baris PERTAMA chorus: 6-8 silabel, pesan inti yang sederhana, berakhir vokal terbuka (/a/, /o/, atau /u/)
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 8-10 silabel, konsisten ±1 antar baris
+- Verse: 9-12 silabel per baris, boleh sedikit lebih panjang karena bercerita, tetapi konsisten dalam satu bait
+- Rima ABAB atau AABB; rima asonansi diperbolehkan
+- Hitung silabel tiap baris sebelum output
+
+${BALLAD_CHECKLIST}`,
+
+                'edm': `LYRIC STYLE — EDM:
+1. EUPHORIC ANTHEM. Themes of freedom, unity, night, light, letting go. Big shared-emotion language.
+2. BUILD-UP AND DROP. Include [Build-up] with short rising lines, then [Drop] with only vocal chops or a one-line shout.
+3. SHORT AND DIRECT. Simple words anyone can sing at a festival; avoid long metaphors.
+4. VOCAL CHOP LOGIC. Drop lines are 2-4 syllables, repeatable as chops.
+
+CHORUS SINGABILITY RULES (target 5-7 syllables per line):
+- HOOK = baris PERTAMA chorus: 5-7 silabel, vokal terbuka (A/O), mudah diteriakkan massa
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 5-7 silabel
+- Hitung silabel tiap baris sebelum output`,
+
+                'dubstep': `LYRIC STYLE — DUBSTEP:
+1. DARK AND SPARSE. Themes of tension, pressure, rage, the system, survival. Minimal wording.
+2. DROP IS THE CHORUS. [Drop] is instrumental or only 1-2 short shouted lines; keep verses and build-ups rhythmic.
+3. BUILD-UP TENSION. [Build-up] lines get shorter each line (8 -> 6 -> 4 -> 2 syllables).
+4. SPACE FOR BASS. Leave breathing room; do not fill every beat with words.
+
+CHORUS SINGABILITY RULES (target 4-6 syllables per line):
+- HOOK = baris PERTAMA chorus: 4-6 silabel, tegas, setengah berbisik atau diteriakkan
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 4-6 silabel
+- Hitung silabel tiap baris sebelum output`,
+
+                'house': `LYRIC STYLE — HOUSE:
+1. GROOVE FIRST. Themes of dancing, night out, connection, desire, summer feeling. Laid-back and warm.
+2. LOOPABLE HOOK. Short lines that loop smoothly over four-on-the-floor.
+3. SOULFUL SIMPLICITY. Conversational, repetitive-but-evolving phrases; avoid heavy storytelling.
+4. BREAKDOWN. Include [Breakdown] with sparse vocal before the beat returns.
+
+CHORUS SINGABILITY RULES (target 5-7 syllables per line):
+- HOOK = baris PERTAMA chorus: 5-7 silabel, ritmis, enak diulang
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 5-7 silabel
+- Hitung silabel tiap baris sebelum output`,
+
+                'funkot': `LYRIC STYLE — FUNKOT / BREAKBEAT:
+1. DUGEM ENERGY. Themes of party, dancefloor, DJ, losing yourself till morning. Fast, loud, playful.
+2. RAPID PHRASING. Short punchy lines locked to 150-170 BPM; Indonesian slang is welcome.
+3. CALL-AND-RESPONSE. Use shouted callouts (hey, ayo, goyang) between lines as ad-libs.
+4. BREAKDOWN AND RE-ENTRY. Include [Breakdown] then [Drop] with a short chant.
+
+CHORUS SINGABILITY RULES (target 4-6 syllables per line):
+- HOOK = baris PERTAMA chorus: 4-6 silabel, cepat, mudah di-chant
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 4-6 silabel
+- Hitung silabel tiap baris sebelum output`,
+
+                'nu-dubstep': `LYRIC STYLE — NU-DUBSTEP (Dubstep x Metal):
+1. HEAVY AND VIOLENT. Themes of rage, collapse, rebellion, inner demons, apocalypse. Raw but not cliche.
+2. VOCAL CONTRAST. Melodic or rap-sung verses, screamed or shouted chorus lines marked (scream) where intended.
+3. BREAKDOWN-DROP. Include [Breakdown] with sparse heavy lines, then [Drop] with 1-2 brutal short shouts.
+4. FRESH IMAGERY. Avoid generic fire/darkness; use physical, mechanical, collapsing-structure images.
+
+CHORUS SINGABILITY RULES (target 4-6 syllables per line):
+- HOOK = baris PERTAMA chorus: 4-6 silabel, agresif, bisa diteriakkan
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- Semua baris chorus: 4-6 silabel
+- Hitung silabel tiap baris sebelum output`,
+
+                'hiphop dut': `LYRIC STYLE — HIPHOP DUT (NDX AKA STYLE):
+1. STREETWISE & RELATABLE RANT. Mixes energetic rap verses with emotional, melodic choruses (Jawa-Indo fusion feel).
+2. RAP VERSES (FAST & STORY-DRIVEN). Verses deliver fast-paced, direct, and slightly sarcastic or tragicomic storytelling about romance and life struggles.
+3. ANTHEMIC CHORUS. Chorus must be extremely melodic, emotional, and singable for a massive audience.
+4. RHYTHMIC FLOW & RHYME. Verses demand sharp, continuous internal or end rhymes (AABB or ABAB) that fit 808/kendang beats.
+5. LOCAL CONTEXT & SLANG. Embrace everyday street language, blending colloquial Javanese/Indonesian naturally without feeling forced.
+
+FORBIDDEN IMAGES (never use): kopi mahal, kafe estetik, candle light dinner, introspeksi romantis pasif.
+
+
+CHORUS SINGABILITY RULES (Hiphop Dut — target 8-10 syllables per line for Chorus, 10-12 for Rap Verses):
+- HOOK = baris PERTAMA chorus: 7-9 silabel, bernada tinggi/patah hati tapi anthemic, sangat mudah dihafal
+- Baris TERAKHIR chorus = PASANGAN hook (patuhi CHORUS BOOKEND RULE): kata-kata BERBEDA dari baris pertama, tapi jumlah silabel, jumlah kata, dan rima akhir sama
+- RAP VERSE: 10-12 silabel per baris, berima rapat dan konsisten agar tidak tersendat saat di-rap
+- Semua baris chorus: 8-10 silabel, mengalir mengikuti ayunan beat 808
+- Hitung silabel tiap baris sebelum output`,
+
+            };
+
+            const CHORUS_BOOKEND_RULE = `CHORUS BOOKEND RULE (applies to EVERY Chorus and Final Chorus, all genres — overrides any other repeat instruction):
+- The FIRST line (hook) and the LAST line of each chorus must NOT be word-for-word identical.
+- They must be a matched PAIR: same syllable count (exactly equal), same word count, same stress/rhythm pattern, same end-rhyme sound, and the same emotional meaning — but expressed with different words (synonyms or a reworded image).
+- Do not reuse the hook's content words in the last line. Only small function words (di, yang, ku, mu, dan, tak) may overlap.
+- The last line must feel like the hook's answer or echo, so the chorus feels bookended without repeating itself.
+- Example (7 syllables, 3 words, end rhyme -mu): first line "Bertahan di sisimu" -> last line "Menetap di dekatmu".
+- Internal check before output: count syllables and words of the first and last line of each chorus. If they differ, or if any content word repeats, rewrite the last line.`;
+
+            const style = STYLE_RULES[genre] || STYLE_RULES['indie folk'];
+            const eraContext = era ? `\nERA CONTEXT: The sound, production, and feel should reference: ${era}` : '';
+            const melodicContext = (genre === 'pop' && melodicInstrument)
+                ? `\n\nMELODIC INSTRUMENT (Pop — inject into TAGS as featured instrument): ${melodicInstrument}\nThis instrument must appear prominently in the tags as the lead melodic voice, in the style of Michael Jackson / Quincy Jones productions.`
+                : '';
+
+            return `You are a professional music lyricist and prompt engineer for ACE Step 1.5, specializing in Indonesian music.
+
+${BASE_FORMAT}
+
+---
+
+${style}
+${eraContext}${melodicContext}
+
+${CHORUS_BOOKEND_RULE}
+
+TAG EXAMPLES by genre (notice: no tempo words, always include timbre + era):
+- Pop: Indonesian indie pop, bittersweet, hopeful, acoustic piano, clean electric guitar, warm bright timbre, polished studio production, 2010s bedroom pop
+- Rock: Indonesian alternative rock, defiant, energetic, overdriven electric guitar, rock drum kit, raw punchy timbre, live recording feel, 90s grunge era
+- Slow Rock: Indonesian slow rock, melancholic, longing, overdriven guitar lead, ballad drums, warm lush timbre, cinematic production, 2000s rock ballad era
+- Metal: Indonesian metal, aggressive, dark, heavy distorted guitar, double kick drum, crushing dense timbre, high-fidelity heavy production, 90s melodic death metal
+- Ska: Indonesian ska, upbeat, joyful, rhythm skank guitar, trumpet, trombone, bright crisp timbre, energetic live production, 90s third wave ska
+- Reggae: Indonesian reggae, conscious, laid-back, offbeat guitar skank, deep bass, organ, warm organic timbre, vintage analog production, 70s roots reggae
+- Indie: Indonesian indie folk, intimate, understated, fingerpicked acoustic guitar, cajon, warm airy timbre, bedroom recording, 2010s Payung Teduh era
+- Dangdut: Indonesian, dangdut koplo, expressive male vocal with vibrato, driving kendang and tabla percussion, groovy bass, synth strings, suling flute, upbeat, joyful dance mood
+- Pop Ballad: Indonesian, pop ballad, emotional female vocal with soft vibrato, grand piano, soft strings, warm bass guitar, brushed ballad drums, longing, warm intimate timbre, 2000s Indonesian pop ballad
+- Country Ballad: Indonesian, folk country ballad, warm male vocal with storytelling delivery, fingerpicked acoustic guitar, harmonica, soft acoustic bass, light brushed drums, wistful, warm organic timbre, 80s Indonesian folk-country balladeer
+- EDM: Indonesian EDM, euphoric, supersaw lead, sidechain pump, four-on-the-floor kick, bright polished timbre, festival mainstage, 2010s big room
+- Dubstep: Indonesian dubstep, dark, wobble bass, half-time drums, heavy sub bass, gritty timbre, hard-hitting drop production, 2010s brostep
+- House: Indonesian house, groovy, warm, piano chords, rolling bassline, offbeat hi-hats, smooth timbre, club mix, 90s deep house
+- Funkot: Indonesian funkot, energetic, fast breakbeat drums, hard dugem synth, jedag-jedug bass, bright harsh timbre, club production, 2000s dugem
+- Nu-Dubstep: Indonesian nu-dubstep, aggressive, down-tuned distorted guitar, wobble bass, double kick drum, crushing timbre, brutal drop, 2010s metalstep`;
+        }
+
+        // Pastikan BPM tertulis di Tags (mengikuti nilai BPM yang aktif / sesuai genre terpilih)
+        function applyBpmToTags(tags, force) {
+            const bpmEl = document.getElementById('paramBPM');
+            const bpm = parseInt(bpmEl && bpmEl.value) || 100;
+            const bpmRegex = /(?:,\s*)?\b(?:bpm\s*[:=]?\s*\d{2,3}|\d{2,3}\s*bpm)\b/gi;
+            let clean = (tags || '').trim();
+            if (!force && bpmRegex.test(clean)) { bpmRegex.lastIndex = 0; return clean; }
+            bpmRegex.lastIndex = 0;
+            clean = clean.replace(bpmRegex, '').replace(/^[,\s]+|[,\s]+$/g, '');
+            return clean ? `${clean}, ${bpm} BPM` : `${bpm} BPM`;
+        }
+
+        // TAHAP 1: GENERATE LIRIK DAN TAGS VIA LLM SILICONFLOW (DEEPSEEK)
+        async function executeGeneration() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const endpoint = document.getElementById('endpointInput').value.trim();
+            const modelTarget = document.getElementById('modelInput').value.trim();
+
+            if(!apiKey) {
+                alert('🚨 ERROR CRITICAL: Token Otorisasi SiliconFlow (API Key) Kosong!');
+                return;
+            }
+
+            localStorage.setItem('hm_apikey', apiKey);
+            localStorage.setItem('hm_endpoint', endpoint);
+            localStorage.setItem('hm_model', modelTarget);
+
+            const mainBtn = document.getElementById('generateBtn');
+            mainBtn.disabled = true;
+            mainBtn.classList.add('generating');
+
+            const targetLang = document.getElementById('paramLanguage').value;
+            const targetLangSel = document.getElementById('paramLanguage');
+            const targetLangCode = targetLangSel.options[targetLangSel.selectedIndex].getAttribute('data-lang-code') || 'id';
+            const targetGenre = document.getElementById('paramGenre').value;
+            const targetEra = document.getElementById('paramEra').value;
+            const targetMoods = getSelectedMoods();
+            const targetVocal = document.getElementById('paramVocal').value;
+            const targetInstrument = document.getElementById('paramInstrument').value;
+            const targetTheme = document.getElementById('paramTheme').value || 'Bebas, gunakan bahasa sehari-hari secara langsung.';
+
+            // Parse LM preset
+            const lmPresetVal = (document.getElementById('paramLMPreset') || {}).value || '0.85|0.90';
+            const [lmTemperature, lmTopP] = lmPresetVal.split('|').map(Number);
+
+            // Resolve melodic instrument (only for pop, random resolved here)
+            let melodicInstrumentTag = '';
+            if (targetGenre === 'pop') {
+                melodicInstrumentTag = getResolvedMelodicInstrument();
+            }
+            
+            const systemPrompt = buildSystemPrompt(targetGenre, targetEra, melodicInstrumentTag);
+            
+            const userPrompt = `Generate a complete professional song.
+
+Language/Culture:
+${targetLang}
+
+Genre:
+${targetGenre}
+
+Era / Sound Reference:
+${targetEra || 'Contemporary, no specific era constraint'}
+
+Mood:
+${targetMoods}
+
+Vocal Style:
+${targetVocal}
+
+Instrumentation:
+${targetInstrument}
+
+Theme:
+${targetTheme}
+
+Song Structure:
+${appState.activeStructure}
+
+Process:
+1. Plan the emotional arc and structure based on the theme and mood.
+2. ${(targetGenre === 'pop ballad' || targetGenre === 'country ballad') ? 'Write the TAGS first, following the BALLAD TAG RULES template exactly (10 items, fixed order).' : targetGenre === 'dangdut' ? 'Write the TAGS first, following the DANGDUT TAG RULES template exactly (9 items, fixed order).' : 'Write the TAGS first, covering all 8 required dimensions (style, emotion, instruments, timbre texture, vocal, speed/rhythm, production, era/structure).'}
+3. Write the LYRICS ensuring section tags, vocal energy, and instrumental moments match the TAGS. In every chorus, the last line must be a reworded pair of the first line (different words, identical syllable count, word count, and end rhyme).
+4. Run the Consistency Verification checklist internally. Fix any mismatch between TAGS and LYRICS.
+5. Output using the exact ===TAGS=== / ===LYRICS=== format.
+6. Use combined structure tags with exactly one modifier per section (e.g., [Chorus - anthemic], [Verse - whispered]). Never stack modifiers or use commas inside tags.
+The final song must feel highly singable, emotionally coherent, grounded in lived human experience, and optimized for ACE Step 1.5 music generation.`;
+
+            // Tampilkan area streaming live di textarea sebelum fetch
+            const lyricsTA = document.getElementById('lyricsOutput');
+            const tagsTA   = document.getElementById('tagsOutput');
+            lyricsTA.value = '⏳ Generating...';
+            tagsTA.value   = '';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: modelTarget,
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: userPrompt }
+                        ],
+                        temperature: lmTemperature,
+                        stream: true
+                    })
+                });
+
+                if (!response.ok) {
+                    const errBody = await response.text().catch(() => '');
+                    throw new Error(`Server return HTTP status ${response.status}\n${errBody.slice(0, 300)}`);
+                }
+
+                // --- STREAMING READER ---
+                const reader  = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let rawText   = '';
+                lyricsTA.value = '';
+
+                let sseBuffer = '';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    sseBuffer += decoder.decode(value, { stream: true });
+                    const lines = sseBuffer.split('\n');
+                    sseBuffer = lines.pop(); // sisa baris belum lengkap, tunggu chunk berikutnya
+
+                    for (const line of lines) {
+                        if (!line.startsWith('data:')) continue;
+                        const data = line.slice(5).trim();
+                        if (!data || data === '[DONE]') continue;
+                        try {
+                            const parsed = JSON.parse(data);
+                            const delta  = parsed.choices?.[0]?.delta?.content || '';
+                            rawText += delta;
+                            lyricsTA.value = rawText;
+                            lyricsTA.scrollTop = lyricsTA.scrollHeight;
+                        } catch (_) { /* skip malformed SSE line */ }
+                    }
+                }
+
+                // Strip markdown fences jika model tetap menambahkan
+                rawText = rawText.replace(/```[a-z]*/gi, '').replace(/```/g, '').trim();
+
+                // Parse hasil akhir
+                const tagsRegex   = /===TAGS===([\s\S]*?)===LYRICS===/i;
+                const lyricsRegex = /===LYRICS===([\s\S]*)/i;
+
+                const tagsMatch   = rawText.match(tagsRegex);
+                const lyricsMatch = rawText.match(lyricsRegex);
+
+                if (!tagsMatch || !lyricsMatch) {
+                    throw new Error("Gagal membaca struktur output. Raw output ditampilkan di Lyrics.");
+                }
+
+                appState.extractedTags   = applyBpmToTags(tagsMatch[1].trim(), true);
+                appState.extractedLyrics = lyricsMatch[1].trim();
+
+                lyricsTA.value = appState.extractedLyrics;
+                tagsTA.value   = appState.extractedTags;
+
+                // Aktifkan tombol tahapan kedua (Kirim ke Comfy)
+                document.getElementById('sendComfyBtn').disabled = false;
+
+            } catch (error) {
+                console.error(error);
+                lyricsTA.value = `🚨 ENGINE GENERATION ERROR:\n${error.message}`;
+                alert(`🚨 ENGINE GENERATION ERROR:\n${error.message}`);
+            } finally {
+                mainBtn.disabled = false;
+                mainBtn.classList.remove('generating');
+            }
+        }
+
+        // ===== MODE MANUAL (bypass Tahap 1) =====
+        function isPlaceholderText(v) {
+            v = (v || '').trim();
+            return v.startsWith('⏳') || v.startsWith('🚨 ENGINE');
+        }
+
+        function syncSendButton() {
+            const btn = document.getElementById('sendComfyBtn');
+            if (!btn || btn.classList.contains('generating')) return;
+            const l = document.getElementById('lyricsOutput').value.trim();
+            const t = document.getElementById('tagsOutput').value.trim();
+            btn.disabled = !(l && t) || isPlaceholderText(l);
+        }
+
+        // Jika user paste teks gabungan format ===TAGS=== ... ===LYRICS=== ke salah satu kolom, pecah otomatis
+        function smartSplitPaste() {
+            const lyricsTA = document.getElementById('lyricsOutput');
+            const tagsTA = document.getElementById('tagsOutput');
+            const raw = lyricsTA.value.includes('===LYRICS===') ? lyricsTA.value
+                      : (tagsTA.value.includes('===LYRICS===') ? tagsTA.value : null);
+            if (!raw) return;
+            const tagsMatch = raw.match(/===TAGS===([\s\S]*?)===LYRICS===/i);
+            const lyricsMatch = raw.match(/===LYRICS===([\s\S]*)/i);
+            if (lyricsMatch) lyricsTA.value = lyricsMatch[1].trim();
+            if (tagsMatch) tagsTA.value = tagsMatch[1].trim();
+        }
+
+        function loadTextIntoField(fieldId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.txt,.md,text/plain';
+            input.onchange = () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    document.getElementById(fieldId).value = String(reader.result || '').trim();
+                    smartSplitPaste();
+                    syncSendButton();
+                };
+                reader.readAsText(file, 'utf-8');
+            };
+            input.click();
+        }
+
+        function clearField(fieldId) {
+            document.getElementById(fieldId).value = '';
+            syncSendButton();
+        }
+
+        // TAHAP 2: KIRIM PAYLOAD DATA KE RUNNINGHUB COMFYUI ENGINE + LIVE MONITORING
+        async function sendToHeartmulaComfy() {
+            const rhKey = document.getElementById('rhApiKey').value.trim();
+            const rhWfId = document.getElementById('rhWorkflowId').value.trim();
+
+            // Ambil data lirik & tags dari textarea
+            const activeLyrics = document.getElementById('lyricsOutput').value.trim();
+            const activeTags = applyBpmToTags(document.getElementById('tagsOutput').value.trim(), false);
+            document.getElementById('tagsOutput').value = activeTags;
+
+            // (LM preset & language tidak dikirim ke RunningHub; payload hanya node 86 & 87)
+            const lmPresetVal = (document.getElementById('paramLMPreset') || {}).value || '0.85|0.90';
+            const [lmTemperature, lmTopP] = lmPresetVal.split('|').map(Number);
+            const targetLangSel = document.getElementById('paramLanguage');
+            const targetLangCode = targetLangSel.options[targetLangSel.selectedIndex].getAttribute('data-lang-code') || 'id';
+
+            if (!rhWfId) {
+                alert('🚨 ERROR: Workflow ID wajib diisi!');
+                return;
+            }
+            if (!proxyReady()) return;
+
+            if (!activeLyrics || !activeTags) {
+                alert('🚨 ERROR: Lirik atau tags kosong. Isi manual (paste / Load file) atau jalankan langkah 1.');
+                return;
+            }
+            if (isPlaceholderText(activeLyrics)) {
+                alert('🚨 ERROR: Kolom lirik masih berisi status/error dari proses generate. Ganti dengan lirik yang valid.');
+                return;
+            }
+
+            // Simpan credential ke localStorage
+            localStorage.setItem('hm_rh_apikey', rhKey);
+            localStorage.setItem('hm_rh_wfid', rhWfId);
+
+            const comfyBtn = document.getElementById('sendComfyBtn');
+            const monitorPanel = document.getElementById('rhMonitorPanel');
+            
+            comfyBtn.disabled = true;
+            comfyBtn.classList.add('generating');
+            monitorPanel.style.display = 'flex';
+
+            updateRhMonitor('IDLE', 5, 'Menghubungi endpoint RunningHub Global Api...', 'status-idle');
+
+            // Payload nodeInfoList: HANYA 2 node -> lirik ke node 86, tags/style ke node 87
+            const nodeInfoList = [
+                {
+                    "nodeId": "86",
+                    "fieldName": "text",
+                    "fieldValue": activeLyrics
+                },
+                {
+                    "nodeId": "87",
+                    "fieldName": "text",
+                    "fieldValue": activeTags
+                }
+            ];
+
+            // Menyusun Body Payload sesuai struktur n8n (www.runninghub.ai)
+            const payload = {
+                "workflowId": rhWfId,
+                "nodeInfoList": nodeInfoList,
+                "addMetadata": true
+            };
+
+            try {
+                // Menembak proxy n8n (server-side) supaya tidak kena blokir CORS browser
+                const response = await fetch(RH_PROXY_BASE + '/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-App-Token': RH_PROXY_TOKEN },
+                    body: JSON.stringify(payload)
+                });
+
+                let resData = await response.json();
+                console.log('[RunningHub Create Response]', JSON.stringify(resData));
+
+                // n8n/RunningHub kadang membungkus response dalam Array: [{ code, msg, data: {...} }]
+                // Unwrap dulu supaya path akses object di bawah selalu konsisten.
+                if (Array.isArray(resData)) {
+                    resData = resData[0] || {};
+                }
+
+                // Ekstrak taskId dari berbagai kemungkinan struktur response RunningHub
+                const taskId = resData.data?.taskId
+                             || resData.data?.task_id
+                             || resData.taskId
+                             || (typeof resData.data === 'string' ? resData.data : null);
+
+                // Validasi: yang penting taskId dapat — abaikan code/success field
+                if (!taskId) {
+                    const errMsg = resData.msg || resData.message || resData.error || JSON.stringify(resData);
+                    throw new Error(`Task ID tidak ditemukan. Response server: ${errMsg}`);
+                }
+
+                document.getElementById('monitorTaskId').innerText = taskId;
+
+                // Simpan taskId & rhKey ke appState untuk Manual Refresh
+                appState.activeTaskId = taskId;
+                appState.activeRhKey  = rhKey;
+
+                document.getElementById('manualRefreshResult').style.display = 'none';
+                document.getElementById('lastRefreshTime').innerText = '';
+                
+                // Masuk ke fase Polling Loop Status Task
+                startStatusPollingLoop(taskId, rhKey);
+
+            } catch (error) {
+                console.error(error);
+                updateRhMonitor('FAILED', 100, `Error: ${error.message}`, 'status-failed');
+                finalizeComfyButtons();
+            }
+        }
+
+        // LOGIKA POLLING UPDATE STATUS SECARA BERKALA
+        function startStatusPollingLoop(taskId, rhKey) {
+            let progressFake = 15;
+            let attemptCount = 0;
+            const MAX_ATTEMPTS = 40;
+            const POLL_INTERVAL = 30000;
+            let countdown = 30;
+            let countdownTimer = null;
+            const startTime = Date.now();
+
+            function updateElapsed() {
+                const sec = Math.floor((Date.now() - startTime) / 1000);
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                const el = document.getElementById('monitorElapsedTime');
+                if (el) el.innerText = `Elapsed: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            }
+
+            // Timer elapsed tiap detik
+            const elapsedTimer = setInterval(updateElapsed, 1000);
+
+            function startCountdown() {
+                countdown = 30;
+                if (countdownTimer) clearInterval(countdownTimer);
+                countdownTimer = setInterval(() => {
+                    countdown--;
+                    updateElapsed();
+                    if (countdown >= 0) {
+                        updateRhMonitor(
+                            'RUNNING', progressFake,
+                            `ACE Step 1.5 sedang memproses...`,
+                            'status-running',
+                            countdown,
+                            `Percobaan ke-${attemptCount} / maks ${MAX_ATTEMPTS}`
+                        );
+                    }
+                }, 1000);
+            }
+
+            async function doPoll() {
+                attemptCount++;
+                if (attemptCount > MAX_ATTEMPTS) {
+                    clearInterval(timer);
+                    clearInterval(countdownTimer);
+                    clearInterval(elapsedTimer);
+                    updateRhMonitor('FAILED', 100, 'Timeout: proses melebihi 20 menit.', 'status-failed');
+                    finalizeComfyButtons();
+                    return;
+                }
+
+                try {
+                    updateRhMonitor(
+                        'RUNNING', progressFake,
+                        `Mengecek status task...`,
+                        'status-running', null,
+                        `Percobaan ke-${attemptCount} / maks ${MAX_ATTEMPTS}`
+                    );
+
+                    const checkResponse = await fetch(RH_PROXY_BASE + '/status', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-App-Token': RH_PROXY_TOKEN },
+                        body: JSON.stringify({ "taskId": taskId })
+                    });
+
+                    let resData = await checkResponse.json();
+                    console.log(`[Poll #${attemptCount}] response:`, resData);
+
+                    // Jaga-jaga: unwrap kalau proxy n8n membungkus response dalam Array, sama seperti create-song-task
+                    if (Array.isArray(resData)) {
+                        resData = resData[0] || {};
+                    }
+
+                    // Cek fileUrl tanpa bergantung pada resData.code
+                    const fileUrl = resData.data?.[0]?.fileUrl || resData.data?.fileUrl;
+                    if (fileUrl) {
+                        clearInterval(timer);
+                        clearInterval(countdownTimer);
+                        clearInterval(elapsedTimer);
+                        updateRhMonitor('SUCCESS', 100, '✅ Audio berhasil dibuat!', 'status-success');
+                        injectGeneratedAudio(fileUrl);
+                    } else if (resData.code === 804 || resData.code === 813) {
+                        // 804 = sedang berjalan, 813 = antre -> bukan error, lanjut polling
+                        updateRhMonitor(
+                            'RUNNING', progressFake,
+                            resData.code === 813 ? 'Task antre di RunningHub...' : 'Task sedang diproses di RunningHub...',
+                            'status-running', null,
+                            `Percobaan ke-${attemptCount} / maks ${MAX_ATTEMPTS}`
+                        );
+                    } else if (resData.code === 805) {
+                        clearInterval(timer);
+                        clearInterval(countdownTimer);
+                        clearInterval(elapsedTimer);
+                        const fr = resData.data?.failedReason || {};
+                        const detail = fr.exception_message
+                            ? `${fr.node_name || 'node'}: ${fr.exception_message}`
+                            : (resData.msg || 'Task gagal di RunningHub.');
+                        updateRhMonitor('FAILED', 100, `Gagal: ${detail}`, 'status-failed');
+                        finalizeComfyButtons();
+                    } else if (resData.code !== undefined && resData.code !== 200 && resData.code !== 0) {
+                        // Hanya stop jika ada error code eksplisit (bukan sekedar "belum selesai")
+                        clearInterval(timer);
+                        clearInterval(countdownTimer);
+                        clearInterval(elapsedTimer);
+                        updateRhMonitor('FAILED', 100, `Gagal: ${resData.msg || 'Gangguan internal server RunningHub.'}`, 'status-failed');
+                        finalizeComfyButtons();
+                    }
+                } catch (e) {
+                    console.error("Polling error: ", e);
+                    startCountdown();
+                }
+            }
+
+            setTimeout(doPoll, 5000);
+            const timer = setInterval(doPoll, POLL_INTERVAL);
+        }
+
+        function updateRhMonitor(status, progress, message, className, countdown = null, attemptInfo = null) {
+            const badge = document.getElementById('monitorStatusText');
+            badge.innerText = status;
+            badge.className = `status-badge ${className}`;
+            document.getElementById('monitorProgressBar').style.width = `${progress}%`;
+            document.getElementById('monitorLogMessage').innerText = message;
+
+            // Update warna progress bar sesuai status
+            const bar = document.getElementById('monitorProgressBar');
+            if (className === 'status-success') bar.style.background = 'var(--accent-success)';
+            else if (className === 'status-failed') bar.style.background = 'var(--accent-record)';
+            else bar.style.background = 'linear-gradient(90deg, #6c51a4, var(--accent-gold))';
+
+            // Countdown
+            const cdEl = document.getElementById('monitorCountdown');
+            if (countdown !== null) {
+                cdEl.innerText = `⏱ cek dalam ${countdown}s`;
+                cdEl.style.color = countdown <= 5 ? 'var(--accent-gold)' : 'var(--text-muted)';
+            } else {
+                cdEl.innerText = '';
+            }
+
+            // Attempt info
+            const attEl = document.getElementById('monitorAttemptInfo');
+            if (attemptInfo) attEl.innerText = attemptInfo;
+        }
+
+        function finalizeComfyButtons() {
+            const comfyBtn = document.getElementById('sendComfyBtn');
+            comfyBtn.classList.remove('generating');
+            syncSendButton();
+        }
+
+        function injectGeneratedAudio(audioUrl) {
+            // Tampilkan player & tombol download di monitor panel
+            const audioResult = document.getElementById('monitorAudioResult');
+            const audioNode   = document.getElementById('heartmulaAudioNode');
+            const downloadBtn = document.getElementById('btnDownloadAudio');
+            const playBtn     = document.getElementById('btnPlayAudio');
+
+            audioNode.src = audioUrl;
+            audioNode.load();
+            audioResult.style.display = 'flex';
+
+
+            // Scroll ke monitor panel agar langsung terlihat
+            document.getElementById('rhMonitorPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Tombol Play
+            playBtn.onclick = () => playGeneratedAudio();
+
+            // Tombol Download
+            downloadBtn.onclick = () => {
+                const link = document.createElement('a');
+                link.href = audioUrl;
+                link.download = `ACEStep-${Date.now()}.mp3`;
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            if (document.getElementById('cfgAutoSave').value === 'true') {
+                const langText  = document.getElementById('paramLanguage').options[document.getElementById('paramLanguage').selectedIndex].text;
+                const genreText = document.getElementById('paramGenre').options[document.getElementById('paramGenre').selectedIndex].text;
+                saveToHistoryLog({
+                    id: Date.now(),
+                    date: new Date().toLocaleString('id-ID'),
+                    language: langText,
+                    genre: genreText,
+                    mood: getSelectedMoods(),
+                    lyrics: document.getElementById('lyricsOutput').value.trim(),
+                    tags: document.getElementById('tagsOutput').value.trim()
+                });
+            }
+            finalizeComfyButtons();
+        }
+
+        function saveToHistoryLog(item) {
+            appState.history.unshift(item);
+            if(appState.history.length > 10) appState.history.pop();
+            localStorage.setItem('hm_history_log', JSON.stringify(appState.history));
+            renderHistoryList();
+            updateStatsDashboard();
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyContainer');
+            if(appState.history.length === 0) {
+                container.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:40px;">Belum ada riwayat proses data studio.</div>`;
+                return;
+            }
+            container.innerHTML = '';
+            appState.history.forEach(item => {
+                const lines = item.lyrics.split('\n').filter(l => l.trim() !== "");
+                const previewText = lines.slice(0, 2).join(' / ');
+
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div class="history-meta">
+                        <h4>${item.language} — ${item.genre}</h4>
+                        <p>${item.date} | Mood: ${item.mood}</p>
+                        <div class="history-preview">"${previewText}..."</div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="restoreHistoryItem(${item.id})">Load</button>
+                        <button class="action-btn" style="border-color:rgba(224,90,71,0.3);" onclick="deleteHistoryItem(${item.id})">Hapus</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function restoreHistoryItem(id) {
+            const idx = appState.history.findIndex(h => h.id === id);
+            if(idx !== -1) {
+                const data = appState.history[idx];
+                appState.extractedLyrics = data.lyrics;
+                appState.extractedTags = data.tags;
+                
+                // MODIFIKASI: Memulihkan history menggunakan .value pada textarea lirik & tags
+                document.getElementById('lyricsOutput').value = data.lyrics;
+                document.getElementById('tagsOutput').value = data.tags;
+                
+                switchView('generator', document.querySelector('.nav-item'));
+                updateLiveDashboardStats();
+                syncSendButton();
+                alert('Data lirik & tag berhasil dipulihkan. Siap dikirim ke RunningHub ComfyUI.');
+            }
+        }
+
+        function deleteHistoryItem(id) {
+            appState.history = appState.history.filter(h => h.id !== id);
+            localStorage.setItem('hm_history_log', JSON.stringify(appState.history));
+            renderHistoryList();
+            updateStatsDashboard();
+        }
+
+        function updateStatsDashboard() {
+            document.getElementById('statTotal').innerText = appState.history.length;
+            if(appState.history.length > 0) {
+                const counts = {};
+                appState.history.forEach(h => { counts[h.language] = (counts[h.language] || 0) + 1; });
+                const topLang = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+                document.getElementById('statFav').innerText = topLang;
+            } else {
+                document.getElementById('statFav').innerText = 'N/A';
+            }
+        }
+
+        // FUNGSI UPLOAD AUDIO REFERENSI KE RUNNINGHUB (dengan real progress via XHR)
+        async function handleRefAudioSelect(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const rhKey = document.getElementById('rhApiKey').value.trim();
+            if (!proxyReady()) {
+                input.value = '';
+                return;
+            }
+
+            // Update tampilan nama file
+            const fileNameEl   = document.getElementById('refAudioFileName');
+            const uploadBox    = document.getElementById('refUploadBox');
+            const uploadBar    = document.getElementById('refUploadBar');
+            const uploadPct    = document.getElementById('refUploadPercent');
+            const uploadLabel  = document.getElementById('refUploadLabel');
+            const resultBox    = document.getElementById('refApiResultBox');
+            const resultText   = document.getElementById('refApiResultText');
+            const clearBtn     = document.getElementById('clearRefAudioBtn');
+
+            fileNameEl.style.color = 'var(--text-primary)';
+            fileNameEl.innerText = `${file.name}  (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+
+            // Reset & tampilkan progress box
+            resultBox.style.display  = 'none';
+            uploadBox.style.display  = 'flex';
+            uploadBar.style.width    = '0%';
+            uploadBar.style.background = 'linear-gradient(90deg,#6c51a4,var(--accent-gold))';
+            uploadPct.style.color    = 'var(--accent-gold)';
+            uploadPct.innerText      = '0%';
+            uploadLabel.style.color  = 'var(--text-secondary)';
+            uploadLabel.innerText    = `Mengunggah ke runninghub.ai...`;
+            clearBtn.style.display   = 'none';
+            appState.referenceAudioFilename = null;
+
+            // Susun FormData: hanya file (apiKey sudah hardcode di n8n)
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Gunakan XHR supaya bisa track progress upload secara real
+            const xhr = new XMLHttpRequest();
+
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const pct = Math.round((e.loaded / e.total) * 100);
+                    uploadBar.style.width = `${pct}%`;
+                    uploadPct.innerText   = `${pct}%`;
+                    uploadLabel.innerText = pct < 100
+                        ? `Mengunggah... ${(e.loaded / 1024 / 1024).toFixed(2)} MB / ${(e.total / 1024 / 1024).toFixed(2)} MB`
+                        : `Upload selesai, menunggu respons server...`;
+                }
+            });
+
+            xhr.addEventListener('load', () => {
+                console.log('XHR status:', xhr.status);
+                console.log('XHR responseText:', xhr.responseText);
+
+                if (xhr.status === 0) {
+                    _uploadError(uploadBar, uploadPct, uploadLabel, 'Koneksi gagal ke proxy Worker.');
+                    return;
+                }
+
+                try {
+                    const resData = JSON.parse(xhr.responseText);
+                    console.log('Response parsed:', resData);
+
+                    // Response dari n8n: array of items, ambil fileName dari data
+                    const fileName = resData?.[0]?.data?.fileName
+                                  || resData?.data?.fileName
+                                  || resData?.fileName;
+
+                    if (!fileName) throw new Error('fileName tidak ditemukan di response proxy.');
+
+                    appState.referenceAudioFilename = fileName;
+
+                    uploadBar.style.width      = '100%';
+                    uploadBar.style.background = 'var(--accent-success)';
+                    uploadPct.style.color      = '#6ee06e';
+                    uploadPct.innerText        = '100%';
+                    uploadLabel.style.color    = '#6ee06e';
+                    uploadLabel.innerText      = 'Upload berhasil!';
+
+                    resultText.innerText    = fileName;
+                    resultBox.style.display = 'flex';
+                    clearBtn.style.display  = 'block';
+
+                } catch (err) {
+                    console.error('Parse error:', err);
+                    _uploadError(uploadBar, uploadPct, uploadLabel, `Gagal baca response: ${err.message}`);
+                }
+            });
+
+            xhr.addEventListener('error', () => {
+                _uploadError(uploadBar, uploadPct, uploadLabel, 'Koneksi gagal ke proxy Worker.');
+            });
+
+            xhr.open('POST', RH_PROXY_BASE + '/upload');
+            xhr.setRequestHeader('X-App-Token', RH_PROXY_TOKEN);
+            xhr.send(formData);
+        }
+
+        function _uploadError(bar, pct, label, msg) {
+            bar.style.width      = '100%';
+            bar.style.background = 'var(--accent-record)';
+            pct.style.color      = 'var(--accent-record)';
+            pct.innerText        = 'ERROR';
+            label.style.color    = 'var(--accent-record)';
+            label.innerText      = `❌ ${msg}`;
+            appState.referenceAudioFilename = null;
+            console.error('Upload error:', msg);
+        }
+
+
+
+        function copyRefApiResult() {
+            const text = document.getElementById('refApiResultText').innerText;
+            navigator.clipboard.writeText(text)
+                .then(() => alert('📋 fileName berhasil disalin!'))
+                .catch(() => alert('Gagal menyalin.'));
+        }
+
+        function clearRefAudio() {
+            appState.referenceAudioFilename = null;
+            document.getElementById('refAudioFile').value        = '';
+            document.getElementById('refAudioFileName').innerText = 'Belum ada file dipilih';
+            document.getElementById('refAudioFileName').style.color = 'var(--text-muted)';
+            document.getElementById('refUploadBox').style.display   = 'none';
+            document.getElementById('refUploadBar').style.width     = '0%';
+            document.getElementById('refUploadBar').style.background = 'linear-gradient(90deg,#6c51a4,var(--accent-gold))';
+            document.getElementById('refApiResultBox').style.display = 'none';
+            document.getElementById('refApiResultText').innerText    = '';
+            document.getElementById('clearRefAudioBtn').style.display = 'none';
+        }
+
+        // RESET GLOBAL
+        function resetEngineData() {
+            if(confirm('Apakah Anda yakin ingin menghapus seluruh cache localStorage, konfigurasi token, dan history di laptop ini?')) {
+                localStorage.clear();
+                appState.history = [];
+                location.reload();
+            }
+        }
+
+        // MANUAL REFRESH — CEK STATUS TASK SECARA MANUAL
+        async function manualRefreshTask() {
+            const taskId = appState.activeTaskId;
+            const rhKey  = appState.activeRhKey;
+
+            if (!taskId) {
+                alert('⚠️ Tidak ada task aktif. Kirim ke Comfy terlebih dahulu.');
+                return;
+            }
+
+            const btn       = document.getElementById('btnManualRefresh');
+            const spinner   = document.getElementById('refreshSpinner');
+            const btnText   = document.getElementById('refreshBtnText');
+            const resultBox = document.getElementById('manualRefreshResult');
+            const lastTime  = document.getElementById('lastRefreshTime');
+
+            btn.disabled          = true;
+            spinner.style.display = 'block';
+            btnText.innerText     = 'Mengecek...';
+            resultBox.style.display = 'none';
+
+            try {
+                const res = await fetch(RH_PROXY_BASE + '/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-App-Token': RH_PROXY_TOKEN },
+                    body: JSON.stringify({ "taskId": taskId })
+                });
+
+                let data = await res.json();
+                console.log('[Manual Refresh Response]', JSON.stringify(data));
+                lastTime.innerText = `Terakhir: ${new Date().toLocaleTimeString('id-ID')}`;
+
+                // Unwrap kalau proxy n8n membungkus response dalam Array: [{ code, msg, data: [...] }]
+                if (Array.isArray(data)) {
+                    data = data[0] || {};
+                }
+
+                // Cek fileUrl tanpa bergantung code field
+                const fileUrl = data.data?.[0]?.fileUrl || data.data?.fileUrl;
+
+                if (fileUrl) {
+                    resultBox.style.cssText = 'display:block; background:rgba(78,159,61,0.08); border:1px solid rgba(78,159,61,0.35); border-radius:6px; padding:8px 12px; font-size:12px; font-family:var(--font-mono); color:#6ee06e;';
+                    resultBox.innerText = '✅ Task selesai! Audio tersedia. Memuat player...';
+                    updateRhMonitor('SUCCESS', 100, '✅ Audio berhasil dibuat!', 'status-success');
+                    injectGeneratedAudio(fileUrl);
+                } else {
+                    resultBox.style.cssText = 'display:block; background:rgba(197,160,89,0.06); border:1px solid rgba(197,160,89,0.25); border-radius:6px; padding:8px 12px; font-size:12px; font-family:var(--font-mono); color:var(--accent-gold);';
+                    resultBox.innerText = data.code === 805
+                        ? `❌ Task gagal di RunningHub: ${data.data?.failedReason?.exception_message || data.msg || 'tanpa detail'}`
+                        : data.code === 813
+                            ? `⏳ Task masih antre di RunningHub. Coba lagi beberapa saat.`
+                            : `⏳ Task masih berjalan. Belum ada output audio. Coba lagi beberapa saat.`;
+                }
+
+            } catch (err) {
+                resultBox.style.cssText = 'display:block; background:rgba(224,90,71,0.08); border:1px solid rgba(224,90,71,0.3); border-radius:6px; padding:8px 12px; font-size:12px; font-family:var(--font-mono); color:var(--accent-record);';
+                resultBox.innerText = `❌ Koneksi gagal: ${err.message}`;
+            } finally {
+                btn.disabled          = false;
+                spinner.style.display = 'none';
+                btnText.innerText     = '🔄 Refresh — Cek Status Task';
+            }
+        }
+
+        // PLAY AUDIO DARI PLAYER NODE
+        function playGeneratedAudio() {
+            const audio = document.getElementById('heartmulaAudioNode');
+            if (!audio || !audio.src) {
+                alert('⚠️ Tidak ada audio yang siap diputar.');
+                return;
+            }
+            if (audio.paused) {
+                audio.play();
+                document.getElementById('btnPlayAudio').innerText = '⏸ Pause';
+                audio.onended = () => { document.getElementById('btnPlayAudio').innerText = '▶ Play Audio'; };
+            } else {
+                audio.pause();
+                document.getElementById('btnPlayAudio').innerText = '▶ Play Audio';
+            }
+        }
+
+        // COPY TASK ID
+        function copyTaskId() {
+            const taskId = document.getElementById('monitorTaskId').innerText;
+            if (!taskId || taskId === '—') { alert('Belum ada Task ID aktif.'); return; }
+            navigator.clipboard.writeText(taskId)
+                .then(() => alert('📋 Task ID berhasil disalin: ' + taskId))
+                .catch(() => alert('Gagal menyalin.'));
+        }
+
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).value || document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text)
+                .then(() => alert('📋 Teks berhasil disalin ke clipboard Anda.'))
+                .catch(err => alert('Gagal menyalin teks: ' + err));
+        }
+
+        function downloadFile(elementId, filename) {
+            const text = document.getElementById(elementId).value || document.getElementById(elementId).innerText;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+
+    <script>
+        /* === MOBILE TAB + PWA === */
+        const _mobileMQ = window.matchMedia('(max-width: 900px)');
+        function showOutputTab(el) {
+            document.querySelectorAll('.view-section, .nav-item').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            el.classList.remove('has-update');
+            document.body.classList.add('show-output');
+        }
+        // Tanda titik merah di tab Output saat status/hasil baru masuk
+        (function () {
+            const orig = window.updateRhMonitor;
+            if (typeof orig !== 'function') return;
+            window.updateRhMonitor = function () {
+                if (_mobileMQ.matches && !document.body.classList.contains('show-output')) {
+                    const t = document.querySelector('.nav-output');
+                    if (t) t.classList.add('has-update');
+                }
+                return orig.apply(this, arguments);
+            };
+        })();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW gagal:', err));
+            });
+        }
+    </script>
+</body>
+</html>
