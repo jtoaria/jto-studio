@@ -1,5 +1,5 @@
 // Naikkan versi ini setiap kali Anda mengubah index.html agar HP mengambil versi terbaru.
-const VERSION = 'jto-studio-v1';
+const VERSION = 'jto-studio-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
 
   // Halaman & file aplikasi: online dulu, jika offline pakai cache
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(VERSION).then(c => c.put(req, copy));
       return res;

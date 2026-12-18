@@ -669,7 +669,7 @@
                     <div class="form-group">
                         <label>RunningHub API Key (Bearer Token)</label>
                         <div class="input-wrapper">
-                            <input type="password" id="rhApiKey" placeholder="618404f5ad7d47da8ab1259a6db4ed9d">
+                            <input type="password" id="rhApiKey" placeholder="Masukkan API Key RunningHub Anda">
                             <span class="toggle-btn" onclick="togglePass('rhApiKey')">SHOW/HIDE</span>
                         </div>
                     </div>
@@ -1051,6 +1051,13 @@
                 </div>
                 <div class="studio-card form-grid">
                     <div class="form-group full-width">
+                        <label>Proxy Token (APP_TOKEN Cloudflare Worker)</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="proxyTokenInput" placeholder="Masukkan Proxy Token Anda" autocomplete="off" oninput="saveProxyToken(this.value)">
+                            <span class="toggle-btn" onclick="togglePass('proxyTokenInput')">SHOW/HIDE</span>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
                         <label>Auto-Save Generation History</label>
                         <select id="cfgAutoSave">
                             <option value="true">Aktif (Simpan Otomatis Ke LocalStorage)</option>
@@ -1151,9 +1158,13 @@
     <script>
         // ===== PROXY RUNNINGHUB (Cloudflare Worker) — ganti dua nilai ini setelah deploy Worker =====
         const RH_PROXY_BASE  = 'https://ace-rh-proxy.jitooeb.workers.dev';
-        const RH_PROXY_TOKEN = 'sarjitoautocad12@';
+        let RH_PROXY_TOKEN = (function () { try { return localStorage.getItem('hm_proxy_token') || ''; } catch (e) { return ''; } })();
         function proxyReady() {
-            if (RH_PROXY_BASE.includes('GANTI') || RH_PROXY_TOKEN.includes('GANTI')) {
+            if (!RH_PROXY_TOKEN) {
+                alert('⚠️ Proxy Token belum diisi. Buka Engine Settings, isi Proxy Token, lalu coba lagi.');
+                return false;
+            }
+            if (RH_PROXY_BASE.includes('GANTI')) {
                 alert('⚠️ Proxy belum dikonfigurasi. Edit RH_PROXY_BASE dan RH_PROXY_TOKEN di bagian atas script file HTML ini (isi dengan URL Worker dan APP_TOKEN Anda).');
                 return false;
             }
@@ -2383,14 +2394,18 @@ The final song must feel highly singable, emotionally coherent, grounded in live
         }
 
         // LOGIKA POLLING UPDATE STATUS SECARA BERKALA
-        function startStatusPollingLoop(taskId, rhKey) {
+        function startStatusPollingLoop(taskId, rhKey, resume) {
             let progressFake = 15;
             let attemptCount = 0;
+            if (resume && resume.startTime) {
+                // Lanjutan setelah aplikasi dibuka ulang: hitung percobaan dari waktu berjalan
+                attemptCount = Math.min(Math.floor((Date.now() - resume.startTime) / 30000), 39);
+            }
             const MAX_ATTEMPTS = 40;
             const POLL_INTERVAL = 30000;
             let countdown = 30;
             let countdownTimer = null;
-            const startTime = Date.now();
+            const startTime = (resume && resume.startTime) || Date.now();
 
             function updateElapsed() {
                 const sec = Math.floor((Date.now() - startTime) / 1000);
@@ -2531,7 +2546,8 @@ The final song must feel highly singable, emotionally coherent, grounded in live
             syncSendButton();
         }
 
-        function injectGeneratedAudio(audioUrl) {
+        function injectGeneratedAudio(audioUrl, opts) {
+            opts = opts || {};
             // Tampilkan player & tombol download di monitor panel
             const audioResult = document.getElementById('monitorAudioResult');
             const audioNode   = document.getElementById('heartmulaAudioNode');
@@ -2544,7 +2560,7 @@ The final song must feel highly singable, emotionally coherent, grounded in live
 
 
             // Scroll ke monitor panel agar langsung terlihat
-            document.getElementById('rhMonitorPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!opts.restore) document.getElementById('rhMonitorPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
             // Tombol Play
             playBtn.onclick = () => playGeneratedAudio();
@@ -2560,7 +2576,7 @@ The final song must feel highly singable, emotionally coherent, grounded in live
                 document.body.removeChild(link);
             };
 
-            if (document.getElementById('cfgAutoSave').value === 'true') {
+            if (!opts.restore && document.getElementById('cfgAutoSave').value === 'true') {
                 const langText  = document.getElementById('paramLanguage').options[document.getElementById('paramLanguage').selectedIndex].text;
                 const genreText = document.getElementById('paramGenre').options[document.getElementById('paramGenre').selectedIndex].text;
                 saveToHistoryLog({
@@ -2931,6 +2947,185 @@ The final song must feel highly singable, emotionally coherent, grounded in live
                 navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW gagal:', err));
             });
         }
+    </script>
+
+    <script>
+        /* === PEMULIHAN SESI (bertahan saat aplikasi ditutup Android) === */
+        function saveProxyToken(v) {
+            RH_PROXY_TOKEN = (v || '').trim();
+            try { localStorage.setItem('hm_proxy_token', RH_PROXY_TOKEN); } catch (e) {}
+        }
+
+        (function () {
+            const KEY = 'hm_session_v1';
+            const SKIP = new Set(['apiKey', 'rhApiKey', 'proxyTokenInput', 'refAudioFile']);
+            const MAX_RESUME_MS = 60 * 60 * 1000;
+            let task = null, restoring = false, timer = null, lastAudioSave = 0;
+
+            const $ = id => document.getElementById(id);
+            const readStore = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+
+            function collect() {
+                const fields = {};
+                document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+                    if (SKIP.has(el.id) || el.type === 'file') return;
+                    fields[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+                });
+                const navs = [...document.querySelectorAll('.nav-item')];
+                const main = document.querySelector('main'), rp = document.querySelector('.right-panel');
+                return {
+                    t: Date.now(),
+                    fields,
+                    moods: [...document.querySelectorAll('#moodContainer .pill.selected')].map(p => p.textContent.trim()),
+                    structure: appState.activeStructure,
+                    view: navs.findIndex(n => n.classList.contains('active')),
+                    scrollMain: main ? main.scrollTop : 0,
+                    scrollRight: rp ? rp.scrollTop : 0,
+                    task
+                };
+            }
+            function saveNow() {
+                if (restoring) return;
+                clearTimeout(timer);
+                try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch (e) { console.warn('Sesi gagal disimpan', e); }
+            }
+            function scheduleSave() { if (restoring) return; clearTimeout(timer); timer = setTimeout(saveNow, 400); }
+
+            function toast(msg) {
+                const d = document.createElement('div');
+                d.textContent = msg;
+                d.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);' +
+                    'background:#1B1E29;color:#C5A059;border:1px solid rgba(197,160,89,.4);padding:10px 16px;border-radius:10px;' +
+                    'font-size:13px;z-index:9999;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+                document.body.appendChild(d);
+                setTimeout(() => d.remove(), 3500);
+            }
+
+            // ---- Hook: mulai task, status, hasil audio ----
+            const _start = window.startStatusPollingLoop;
+            window.startStatusPollingLoop = function (taskId, rhKey, resume) {
+                if (!resume) { task = { taskId, startedAt: Date.now(), status: 'RUNNING', message: '', audioUrl: null, audioTime: 0 }; saveNow(); }
+                return _start.call(this, taskId, rhKey, resume);
+            };
+            const _mon = window.updateRhMonitor;
+            window.updateRhMonitor = function (status) {
+                if (task && !restoring && ['RUNNING', 'SUCCESS', 'FAILED'].includes(status) && task.status !== status) {
+                    task.status = status; if (arguments[2]) task.message = arguments[2]; scheduleSave();
+                }
+                return _mon.apply(this, arguments);
+            };
+            const _inj = window.injectGeneratedAudio;
+            window.injectGeneratedAudio = function (url, opts) {
+                const isRestore = !!(opts && opts.restore);
+                if (task && !isRestore) { task.audioUrl = url; task.status = 'SUCCESS'; task.audioTime = 0; saveNow(); }
+                const r = _inj.apply(this, arguments);
+                if (isRestore && task && task.audioTime > 1) {
+                    const a = $('heartmulaAudioNode');
+                    a.addEventListener('loadedmetadata', () => {
+                        const max = isFinite(a.duration) ? Math.max(a.duration - 1, 0) : task.audioTime;
+                        try { a.currentTime = Math.min(task.audioTime, max); } catch (e) {}
+                    }, { once: true });
+                }
+                return r;
+            };
+
+            // ---- Posisi lagu ----
+            function bindAudio() {
+                const a = $('heartmulaAudioNode'); if (!a) return;
+                a.addEventListener('timeupdate', () => {
+                    if (!task || !task.audioUrl || restoring) return;
+                    const now = Date.now();
+                    if (now - lastAudioSave > 3000) { lastAudioSave = now; task.audioTime = a.currentTime; saveNow(); }
+                });
+                a.addEventListener('pause', () => { if (task && task.audioUrl && !restoring) { task.audioTime = a.currentTime; saveNow(); } });
+                a.addEventListener('ended', () => { if (task) { task.audioTime = 0; saveNow(); } });
+            }
+
+            // ---- Pemulihan ----
+            function restore() {
+                const saved = readStore();
+                if (!saved) return;
+                restoring = true;
+                let did = false;
+                try {
+                    document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+                        if (SKIP.has(el.id) || el.type === 'file' || !(el.id in (saved.fields || {}))) return;
+                        const v = saved.fields[el.id];
+                        if (el.type === 'checkbox') el.checked = !!v;
+                        else if (el.tagName === 'SELECT') {
+                            if (![...el.options].some(o => o.value === v)) return;
+                            el.value = v;
+                        } else el.value = v;
+                        if (el.tagName !== 'TEXTAREA') el.dispatchEvent(new Event('change', { bubbles: true }));
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        did = true;
+                    });
+                    if (Array.isArray(saved.moods)) {
+                        document.querySelectorAll('#moodContainer .pill').forEach(p =>
+                            p.classList.toggle('selected', saved.moods.includes(p.textContent.trim())));
+                    }
+                    if (saved.structure) {
+                        const ps = [...document.querySelectorAll('#structureContainer .pill')];
+                        const hit = ps.find(p => p.getAttribute('data-struct') === saved.structure);
+                        if (hit) { ps.forEach(p => p.classList.remove('selected')); hit.classList.add('selected'); appState.activeStructure = saved.structure; }
+                    }
+                    if (typeof generateTerminalCommand === 'function') generateTerminalCommand();
+                    if (typeof syncSendButton === 'function') syncSendButton();
+
+                    // Task terakhir
+                    if (saved.task && saved.task.taskId) {
+                        task = saved.task;
+                        const rhKey = ($('rhApiKey').value || localStorage.getItem('hm_rh_apikey') || '').trim();
+                        appState.activeTaskId = task.taskId;
+                        appState.activeRhKey = rhKey;
+                        $('rhMonitorPanel').style.display = 'flex';
+                        $('monitorTaskId').innerText = task.taskId;
+                        if (task.status === 'SUCCESS' && task.audioUrl) {
+                            window.updateRhMonitor('SUCCESS', 100, '✅ Audio berhasil dibuat!', 'status-success');
+                            window.injectGeneratedAudio(task.audioUrl, { restore: true });
+                        } else if (task.status === 'FAILED') {
+                            window.updateRhMonitor('FAILED', 100, task.message || 'Task gagal.', 'status-failed');
+                        } else if (Date.now() - task.startedAt <= MAX_RESUME_MS) {
+                            const b = $('sendComfyBtn'); b.disabled = true; b.classList.add('generating');
+                            window.updateRhMonitor('RUNNING', 15, 'Aplikasi dibuka kembali, melanjutkan pemantauan task...', 'status-running');
+                            window.startStatusPollingLoop(task.taskId, rhKey, { startTime: task.startedAt });
+                        } else {
+                            window.updateRhMonitor('IDLE', 0, 'Task lama dipulihkan. Tekan Refresh untuk cek statusnya.', 'status-idle');
+                        }
+                        did = true;
+                    }
+
+                    // Tab terakhir + posisi scroll
+                    const navs = [...document.querySelectorAll('.nav-item')];
+                    const v = saved.view;
+                    if (v === 3 && _mobileMQ.matches) showOutputTab(navs[3]);
+                    else if (v >= 0 && v <= 2 && navs[v]) navs[v].click();
+                    setTimeout(() => {
+                        const main = document.querySelector('main'), rp = document.querySelector('.right-panel');
+                        if (main) main.scrollTop = saved.scrollMain || 0;
+                        if (rp) rp.scrollTop = saved.scrollRight || 0;
+                    }, 350);
+                } catch (e) {
+                    console.warn('Pemulihan sesi sebagian gagal:', e);
+                } finally {
+                    restoring = false;
+                }
+                if (did) { saveNow(); toast('Sesi sebelumnya dipulihkan'); }
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const pt = $('proxyTokenInput'); if (pt) pt.value = RH_PROXY_TOKEN;
+                bindAudio();
+                restore();
+                if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+            });
+            document.addEventListener('input', scheduleSave, true);
+            document.addEventListener('change', scheduleSave, true);
+            document.addEventListener('click', scheduleSave, true);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
+            window.addEventListener('pagehide', saveNow);
+            document.addEventListener('freeze', saveNow);
+        })();
     </script>
 </body>
 </html>
